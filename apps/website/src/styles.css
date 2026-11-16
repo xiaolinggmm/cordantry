@@ -151,7 +151,13 @@ button { color: inherit; }
 .founder-direction { left: 4.6%; top: 215px; background: rgba(244,242,239,.9); }
 .loop-card-head { display: flex; align-items: center; gap: 10px; }
 .loop-card strong, .company-system strong { font-size: 12px; font-weight: 620; letter-spacing: -.01em; }
-.founder-avatar { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: #5d6871; color: white; font-size: 10px; }
+.role-avatar { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; color: #50616e; background: #e2e9ed; }
+.role-avatar svg { width: 15px; height: 15px; stroke-width: 1.9; }
+.founder-avatar { width: 29px; height: 29px; border-radius: 50%; color: white; background: #5d6871; }
+.role-avatar-lead { border: 1px solid rgba(61,83,101,.16); border-radius: 50%; color: #415b70; background: #e9eff4; }
+.role-avatar-research { color: #536b5d; background: #e8efea; }
+.role-avatar-product { color: #665d78; background: #eeeaf3; }
+.role-avatar-build { color: #725f51; background: #f1ebe7; }
 .prompt-lines { display: grid; gap: 7px; margin-top: 22px; }.prompt-lines i { display: block; width: 100%; height: 5px; border-radius: 99px; background: #d6dbdc; }.prompt-lines i:nth-child(2) { width: 82%; }.prompt-lines i:nth-child(3) { width: 57%; }
 .send-signal { position: absolute; right: 15px; bottom: 14px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; color: white; background: #66737d; }
 .company-system { left: 34%; top: 92px; width: 34%; min-height: 405px; padding: 24px; border-radius: 27px; background: rgba(250,251,250,.9); }
@@ -159,14 +165,13 @@ button { color: inherit; }
 @keyframes live-pulse { 50% { box-shadow: 0 0 0 9px rgba(101,145,116,.05); } }
 .agent-roles { height: 305px; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 9px 6px; }
 .ceo-agent { min-height: 43px; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid rgba(37,40,46,.1); border-radius: 13px; color: var(--charcoal); background: rgba(218,227,235,.72); box-shadow: 0 5px 16px rgba(50,64,76,.05); }
-.ceo-agent > span:first-child { display: grid; place-items: center; width: 29px; height: 29px; border: 1px solid rgba(37,40,46,.25); border-radius: 50%; font-size: 8px; }
+.ceo-agent > .role-avatar { width: 29px; height: 29px; }
 .agent-icon { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid rgba(37,40,46,.09); border-radius: 9px; background: var(--paper); }
 .agent-icon svg { width: 15px; height: 15px; fill: currentColor; }
 .agent-codex { color: var(--charcoal); }
 .agent-claude { color: #c76543; background: #f4e9e3; }
 .agent-antigravity { color: #3186ff; background: #e5efff; }
 .role-card { min-height: 51px; display: grid; grid-template-columns: 31px 1fr auto; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.78); box-shadow: 0 5px 16px rgba(50,64,76,.05); }
-.role-card > span:first-child { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; color: #50616e; background: #e2e9ed; font-size: 10px; }
 .role-card i { grid-column: 2 / 4; display: block; width: 72%; height: 3px; margin-top: -5px; overflow: hidden; border-radius: 99px; background: #e1e5e6; position: relative; }.role-card i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, #9eb5c4, transparent); transform: translateX(-100%); animation: role-progress 4.8s ease-in-out infinite; }.role-product i::after { animation-delay: 1.4s; }.role-build i::after { animation-delay: 2.8s; }
 @keyframes role-progress { 0%,18% { transform: translateX(-100%); } 48%,100% { transform: translateX(100%); } }
 .role-handoff { position: absolute; right: -19px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #77838c; background: #f4f6f5; transform: rotate(90deg); }.handoff-one { top: 126px; }.handoff-two { top: 192px; }

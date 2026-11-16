@@ -29,6 +29,12 @@ describe("Cordantry landing page", () => {
     expect(within(illustration).getByText("Founder direction")).toBeVisible();
     expect(within(illustration).getByText("Company operating")).toBeVisible();
     expect(within(illustration).getByText("CEO Agent")).toBeVisible();
+    for (const role of ["Founder", "Company lead", "Research", "Product", "Build"]) {
+      expect(within(illustration).getByRole("img", { name: `${role} avatar` })).toBeVisible();
+    }
+    for (const abbreviation of ["F", "CEO", "R", "P", "B"]) {
+      expect(within(illustration).queryByText(abbreviation, { exact: true })).not.toBeInTheDocument();
+    }
     expect(within(illustration).getAllByLabelText("Codex Agent")).not.toHaveLength(0);
     expect(within(illustration).getAllByLabelText("Claude Code Agent")).not.toHaveLength(0);
     expect(within(illustration).getAllByLabelText("Antigravity Agent")).not.toHaveLength(0);

@@ -5,9 +5,12 @@ import {
   Crown,
   FolderKanban,
   Github,
+  Hammer,
+  Lightbulb,
   LockKeyhole,
   Menu,
   MonitorDown,
+  Search,
   ShieldCheck,
   UserRound,
   X,
@@ -56,7 +59,7 @@ function ProductDemo() {
         </svg>
 
         <div className="loop-card founder-direction">
-          <div className="loop-card-head"><span className="founder-avatar">F</span><strong>Founder direction</strong></div>
+          <div className="loop-card-head"><span className="role-avatar founder-avatar" role="img" aria-label="Founder avatar"><UserRound /></span><strong>Founder direction</strong></div>
           <div className="prompt-lines" aria-hidden="true"><i /><i /><i /></div>
           <span className="send-signal"><ArrowRight size={14} /></span>
         </div>
@@ -68,12 +71,12 @@ function ProductDemo() {
             <i className="live-dot" />
           </div>
           <div className="agent-roles">
-            <div className="ceo-agent"><span>CEO</span><strong>CEO Agent</strong><AgentIcon type="antigravity" /></div>
-            <div className="role-card role-research"><span>R</span><strong>Research</strong><AgentIcon type="claude" /><i /></div>
+            <div className="ceo-agent"><span className="role-avatar role-avatar-lead" role="img" aria-label="Company lead avatar"><Crown /></span><strong>CEO Agent</strong><AgentIcon type="antigravity" /></div>
+            <div className="role-card role-research"><span className="role-avatar role-avatar-research" role="img" aria-label="Research avatar"><Search /></span><strong>Research</strong><AgentIcon type="claude" /><i /></div>
             <div className="role-handoff handoff-one"><ArrowRight size={13} /></div>
-            <div className="role-card role-product"><span>P</span><strong>Product</strong><AgentIcon type="codex" /><i /></div>
+            <div className="role-card role-product"><span className="role-avatar role-avatar-product" role="img" aria-label="Product avatar"><Lightbulb /></span><strong>Product</strong><AgentIcon type="codex" /><i /></div>
             <div className="role-handoff handoff-two"><ArrowRight size={13} /></div>
-            <div className="role-card role-build"><span>B</span><strong>Build</strong><AgentIcon type="antigravity" /><i /></div>
+            <div className="role-card role-build"><span className="role-avatar role-avatar-build" role="img" aria-label="Build avatar"><Hammer /></span><strong>Build</strong><AgentIcon type="antigravity" /><i /></div>
           </div>
         </div>
 
