@@ -5,9 +5,12 @@ import {
   Crown,
   FolderKanban,
   Github,
+  Hammer,
+  Lightbulb,
   LockKeyhole,
   Menu,
   MonitorDown,
+  Search,
   ShieldCheck,
   UserRound,
   X,
@@ -15,7 +18,7 @@ import {
 import { useState } from "react";
 
 const githubUrl = "https://github.com/xiaolinggmm/cordantry";
-const downloadUrl = `${githubUrl}/releases/latest`;
+const downloadUrl = "https://mah.bot/download";
 
 type AgentType = "codex" | "claude" | "antigravity";
 
@@ -56,7 +59,7 @@ function ProductDemo() {
         </svg>
 
         <div className="loop-card founder-direction">
-          <div className="loop-card-head"><span className="founder-avatar">F</span><strong>Founder direction</strong></div>
+          <div className="loop-card-head"><span className="role-avatar founder-avatar" role="img" aria-label="Founder avatar"><UserRound /></span><strong>Founder direction</strong></div>
           <div className="prompt-lines" aria-hidden="true"><i /><i /><i /></div>
           <span className="send-signal"><ArrowRight size={14} /></span>
         </div>
@@ -68,12 +71,12 @@ function ProductDemo() {
             <i className="live-dot" />
           </div>
           <div className="agent-roles">
-            <div className="ceo-agent"><span>CEO</span><strong>CEO Agent</strong><AgentIcon type="antigravity" /></div>
-            <div className="role-card role-research"><span>R</span><strong>Research</strong><AgentIcon type="claude" /><i /></div>
+            <div className="ceo-agent"><span className="role-avatar role-avatar-lead" role="img" aria-label="Company lead avatar"><Crown /></span><strong>CEO Agent</strong><AgentIcon type="antigravity" /></div>
+            <div className="role-card role-research"><span className="role-avatar role-avatar-research" role="img" aria-label="Research avatar"><Search /></span><strong>Research</strong><AgentIcon type="claude" /><i /></div>
             <div className="role-handoff handoff-one"><ArrowRight size={13} /></div>
-            <div className="role-card role-product"><span>P</span><strong>Product</strong><AgentIcon type="codex" /><i /></div>
+            <div className="role-card role-product"><span className="role-avatar role-avatar-product" role="img" aria-label="Product avatar"><Lightbulb /></span><strong>Product</strong><AgentIcon type="codex" /><i /></div>
             <div className="role-handoff handoff-two"><ArrowRight size={13} /></div>
-            <div className="role-card role-build"><span>B</span><strong>Build</strong><AgentIcon type="antigravity" /><i /></div>
+            <div className="role-card role-build"><span className="role-avatar role-avatar-build" role="img" aria-label="Build avatar"><Hammer /></span><strong>Build</strong><AgentIcon type="antigravity" /><i /></div>
           </div>
         </div>
 
@@ -106,7 +109,7 @@ function App() {
           <button type="button" aria-expanded={faqOpen} aria-controls="faq-panel" onClick={() => { setFaqOpen((value) => !value); setMenuOpen(false); }}>FAQ</button>
           <a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
-        <a className="header-cta" href={downloadUrl}>Download <ArrowRight size={15} /></a>
+        <a className="header-cta" href={downloadUrl}>Download MAH <ArrowRight size={15} /></a>
         <button className="menu-button" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((value) => !value)}>
           {menuOpen ? <X /> : <Menu />}
         </button>
@@ -131,10 +134,10 @@ function App() {
           <p className="hero-kicker"><span /> Built for founders who want leverage, not another inbox</p>
           <h1>Run a company<br />of AI agents.</h1>
           <p className="founder-line">You are the founder.</p>
-          <p className="hero-copy">Set the direction. Your Agent team plans, delegates, and moves the work forward. Cordantry brings you the decisions, progress, and results that matter—without making you manage every task.</p>
+          <p className="hero-copy">Set the direction. Cordantry plans the work; MAH Coordination runs it through your installed Agents. You get the decisions and results—not the task management.</p>
           <div className="hero-actions">
             <a className="primary-button" href="#product">Watch Cordantry work <ArrowRight size={17} /></a>
-            <a className="secondary-button" href={downloadUrl}><MonitorDown size={17} /> Download Cordantry</a>
+            <a className="secondary-button" href={downloadUrl}><MonitorDown size={17} /> Download MAH</a>
           </div>
           <a className="github-link" href={githubUrl} target="_blank" rel="noreferrer"><Github size={16} /> View on GitHub</a>
         </section>
@@ -215,7 +218,7 @@ function App() {
 
         <section className="final-cta">
           <div><p className="eyebrow">Your direction. A company in motion.</p><h2>Run your first<br />Agent company.</h2></div>
-          <div className="final-actions"><a className="light-button" href={downloadUrl}>Download Cordantry <ArrowRight size={17} /></a><a href={githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View on GitHub</a></div>
+          <div className="final-actions"><a className="light-button" href={downloadUrl}>Download MAH <ArrowRight size={17} /></a><a href={githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View on GitHub</a></div>
         </section>
       </main>
 

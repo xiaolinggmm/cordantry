@@ -10,9 +10,10 @@ describe("Cordantry landing page", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Run a company of AI agents." })).toBeVisible();
     expect(screen.getByText("You are the founder.")).toBeVisible();
-    expect(screen.getAllByRole("link", { name: "Download Cordantry" })).not.toHaveLength(0);
-    for (const link of screen.getAllByRole("link", { name: "Download Cordantry" })) {
-      expect(link).toHaveAttribute("href", "https://github.com/xiaolinggmm/cordantry/releases/latest");
+    expect(screen.getByText("Set the direction. Cordantry plans the work; MAH Coordination runs it through your installed Agents. You get the decisions and results—not the task management.")).toBeVisible();
+    expect(screen.getAllByRole("link", { name: "Download MAH" })).toHaveLength(3);
+    for (const link of screen.getAllByRole("link", { name: "Download MAH" })) {
+      expect(link).toHaveAttribute("href", "https://mah.bot/download");
     }
     expect(screen.getAllByRole("link", { name: "View on GitHub" })).not.toHaveLength(0);
     for (const link of screen.getAllByRole("link", { name: "View on GitHub" })) {
@@ -29,6 +30,12 @@ describe("Cordantry landing page", () => {
     expect(within(illustration).getByText("Founder direction")).toBeVisible();
     expect(within(illustration).getByText("Company operating")).toBeVisible();
     expect(within(illustration).getByText("CEO Agent")).toBeVisible();
+    for (const role of ["Founder", "Company lead", "Research", "Product", "Build"]) {
+      expect(within(illustration).getByRole("img", { name: `${role} avatar` })).toBeVisible();
+    }
+    for (const abbreviation of ["F", "CEO", "R", "P", "B"]) {
+      expect(within(illustration).queryByText(abbreviation, { exact: true })).not.toBeInTheDocument();
+    }
     expect(within(illustration).getAllByLabelText("Codex Agent")).not.toHaveLength(0);
     expect(within(illustration).getAllByLabelText("Claude Code Agent")).not.toHaveLength(0);
     expect(within(illustration).getAllByLabelText("Antigravity Agent")).not.toHaveLength(0);
