@@ -10,6 +10,7 @@ describe("Cordantry landing page", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Run a company of AI agents." })).toBeVisible();
     expect(screen.getByText("You are the founder.")).toBeVisible();
+    expect(screen.getByText("Set the direction. Cordantry plans the work; MAH Coordination runs it through your installed Agents. You get the decisions and results—not the task management.")).toBeVisible();
     expect(screen.getAllByRole("link", { name: "Download MAH" })).toHaveLength(3);
     for (const link of screen.getAllByRole("link", { name: "Download MAH" })) {
       expect(link).toHaveAttribute("href", "https://mah.bot/download");

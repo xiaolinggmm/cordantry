@@ -134,7 +134,7 @@ function App() {
           <p className="hero-kicker"><span /> Built for founders who want leverage, not another inbox</p>
           <h1>Run a company<br />of AI agents.</h1>
           <p className="founder-line">You are the founder.</p>
-          <p className="hero-copy">Set the direction. Your Agent team plans, delegates, and moves the work forward. Cordantry brings you the decisions, progress, and results that matter—without making you manage every task.</p>
+          <p className="hero-copy">Set the direction. Cordantry plans the work; MAH Coordination runs it through your installed Agents. You get the decisions and results—not the task management.</p>
           <div className="hero-actions">
             <a className="primary-button" href="#product">Watch Cordantry work <ArrowRight size={17} /></a>
             <a className="secondary-button" href={downloadUrl}><MonitorDown size={17} /> Download MAH</a>
