@@ -15,7 +15,7 @@ import {
 import { useState } from "react";
 
 const githubUrl = "https://github.com/xiaolinggmm/cordantry";
-const downloadUrl = `${githubUrl}/releases/latest`;
+const downloadUrl = "https://mah.bot/download";
 
 type AgentType = "codex" | "claude" | "antigravity";
 
@@ -106,7 +106,7 @@ function App() {
           <button type="button" aria-expanded={faqOpen} aria-controls="faq-panel" onClick={() => { setFaqOpen((value) => !value); setMenuOpen(false); }}>FAQ</button>
           <a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
-        <a className="header-cta" href={downloadUrl}>Download <ArrowRight size={15} /></a>
+        <a className="header-cta" href={downloadUrl}>Download MAH <ArrowRight size={15} /></a>
         <button className="menu-button" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((value) => !value)}>
           {menuOpen ? <X /> : <Menu />}
         </button>
@@ -134,7 +134,7 @@ function App() {
           <p className="hero-copy">Set the direction. Your Agent team plans, delegates, and moves the work forward. Cordantry brings you the decisions, progress, and results that matter—without making you manage every task.</p>
           <div className="hero-actions">
             <a className="primary-button" href="#product">Watch Cordantry work <ArrowRight size={17} /></a>
-            <a className="secondary-button" href={downloadUrl}><MonitorDown size={17} /> Download Cordantry</a>
+            <a className="secondary-button" href={downloadUrl}><MonitorDown size={17} /> Download MAH</a>
           </div>
           <a className="github-link" href={githubUrl} target="_blank" rel="noreferrer"><Github size={16} /> View on GitHub</a>
         </section>
@@ -215,7 +215,7 @@ function App() {
 
         <section className="final-cta">
           <div><p className="eyebrow">Your direction. A company in motion.</p><h2>Run your first<br />Agent company.</h2></div>
-          <div className="final-actions"><a className="light-button" href={downloadUrl}>Download Cordantry <ArrowRight size={17} /></a><a href={githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View on GitHub</a></div>
+          <div className="final-actions"><a className="light-button" href={downloadUrl}>Download MAH <ArrowRight size={17} /></a><a href={githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View on GitHub</a></div>
         </section>
       </main>
 
