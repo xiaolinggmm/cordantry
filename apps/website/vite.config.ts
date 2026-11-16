@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type UserConfig } from "vite";
 
 export default defineConfig({
-  base: process.env.GITHUB_ACTIONS ? "/cordantry/" : "/",
+  base: process.env.GITHUB_ACTIONS ? "/cordantry-site/" : "/",
   plugins: [react()],
   test: {
     environment: "jsdom",
