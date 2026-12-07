@@ -226,7 +226,7 @@ export type StatusTone = "success" | "failed" | "running" | "caution" | "queued"
 
 | 状态 | 底 | 边框 | 文字 |
 |---|---|---|---|
-| 默认 | `--surface-input` | 1px `--edge-strong` | 炭黑；placeholder `--text-secondary` |
+| 默认 | `--surface-input` | 1px `--edge-strong` | 炭黑；placeholder `--text-secondary`。创建公司表单的 Company name 与 Founder vision 占位文案统一使用 `gray-400`（`#9ca3af`） |
 | Hover | `--surface-input` | 1px `--text-secondary` | |
 | 聚焦 | `--surface-input` | 1px 炭黑 + `--focus-ring` | |
 | 错误 | `--surface-input` | 1px failed-fg | 下方错误文字 failed-fg + CircleAlert 图标 |

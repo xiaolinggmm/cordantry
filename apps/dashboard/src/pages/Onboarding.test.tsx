@@ -27,8 +27,8 @@ it("asks for the company name and Founder Vision but no execution settings", asy
   render(<LanguageProvider><Onboarding onCreate={submit} /></LanguageProvider>);
 
   await user.click(screen.getByRole("button", { name: "Create directly" }));
-  expect(screen.getByLabelText("Company name")).toBeInTheDocument();
-  expect(screen.getByLabelText("Founder vision")).toBeInTheDocument();
+  expect(screen.getByLabelText("Company name")).toHaveClass("placeholder:!text-gray-400");
+  expect(screen.getByLabelText("Founder vision")).toHaveClass("placeholder:!text-gray-400");
   expect(screen.queryByLabelText("CEO agent")).not.toBeInTheDocument();
   expect(screen.queryByLabelText("MAH project root")).not.toBeInTheDocument();
   expect(screen.queryByText("Execution mode")).not.toBeInTheDocument();

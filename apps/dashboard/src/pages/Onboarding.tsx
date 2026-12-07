@@ -122,11 +122,11 @@ export function Onboarding({
                 <fieldset disabled={isCreating} className="contents">
                   <div>
                     <Label htmlFor="company-name">{zh ? "公司名称" : "Company name"}</Label>
-                    <Input id="company-name" autoComplete="organization" value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder={zh ? "例如：创作者工作室" : "For example: Creator Studio"} />
+                    <Input id="company-name" className="placeholder:!text-gray-400" autoComplete="organization" value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder={zh ? "例如：创作者工作室" : "For example: Creator Studio"} />
                   </div>
                   <div>
                     <Label htmlFor="founder-vision">{zh ? "创始人愿景" : "Founder vision"}</Label>
-                    <textarea id="founder-vision" className="story-vision" value={vision} onChange={(event) => setVision(event.target.value)} placeholder={zh ? "例如：帮助独立内容创作者更快完成视频画面裁剪，并验证他们是否愿意付费。" : "For example: Help independent creators crop videos faster and learn whether they will pay."} />
+                    <textarea id="founder-vision" className="story-vision placeholder:!text-gray-400" value={vision} onChange={(event) => setVision(event.target.value)} placeholder={zh ? "例如：帮助独立内容创作者更快完成视频画面裁剪，并验证他们是否愿意付费。" : "For example: Help independent creators crop videos faster and learn whether they will pay."} />
                   </div>
                   <p className="text-sm text-muted-foreground">{zh ? "Cordantry 将愿景交给 MAH；MAH 负责建立任务、选择执行 Agent、管理工作区并回传结果。" : "Cordantry hands the vision to MAH. MAH creates tasks, selects execution Agents, manages workspaces and returns results."}</p>
                   {error && <div className="story-note" role="alert">{error}</div>}
