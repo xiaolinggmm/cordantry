@@ -71,112 +71,99 @@ export function createMahCompanyPlanProvider(options: MahCompanyPlanProviderOpti
     }
 
     const activeTaskId = record.activeTaskId ?? record.mahTaskId;
+    const deadline = new Date(record.reconciliationDeadline).getTime();
     let observation = await observeTask(command, activeTaskId, mahProjectRoot);
-    if (observation.kind === "missing") {
-      if ((record.submitCount ?? 0) > 0 && now().getTime() >= new Date(record.reconciliationDeadline).getTime()) {
+    while (observation.kind !== "available") {
+      if (now().getTime() >= deadline) {
         const detail = "MAH Company Planning admission deadline expired. Cordantry will only recheck the original Task.";
         options.repositories.mahCompanyPlanning.save({ ...record, state: "unknown", detail, updatedAt: now().toISOString() });
         throw new Error(detail);
       }
-      if (!["prepared", "submitting", "unknown"].includes(record.state)) {
-        throw new Error("MAH Company Planning submission is unresolved; the stable Task is not resubmitted.");
-      }
-      if (record.state !== "prepared") {
-        record = {
-          ...record,
-          state: "unknown",
-          taskNotFoundCount: (record.taskNotFoundCount ?? 0) + 1,
-          detail: "Cordantry is confirming that the original MAH Task does not exist.",
-          updatedAt: now().toISOString(),
-        };
+      if (observation.kind === "unknown") {
+        record = { ...record, state: "unknown", detail: observation.detail, updatedAt: now().toISOString() };
         options.repositories.mahCompanyPlanning.save(record);
-        if (record.taskNotFoundCount < 2) throw new Error(record.detail);
-        if ((record.submitCount ?? 0) >= 2) {
-          throw new Error("MAH Company Planning reached the submission limit; only the original Task is queried.");
-        }
-      }
-      const requestRoot = join(input.projectRoot, ".cordantry", "mah-company-planning", activeTaskId);
-      mkdirSync(requestRoot, { recursive: true });
-      const descriptionPath = join(requestRoot, "description.md");
-      const metadataPath = join(requestRoot, "metadata.json");
-      const schemaPath = join(requestRoot, "company-plan.schema.json");
-      writeFileSync(descriptionPath, companyPlanningDescription(input.companyName, input.founderVision, record), "utf8");
-      writeFileSync(metadataPath, JSON.stringify({
-        cordantry_contract: "company-plan/v1",
-        cordantry_company_id: input.companyId,
-        ...(activeTaskId === record.mahTaskId ? {} : { cordantry_correction_of: record.mahTaskId }),
-      }), "utf8");
-      writeFileSync(schemaPath, JSON.stringify(companyPlanOutputSchema), "utf8");
-      if (record.state === "prepared") {
-        if (!options.repositories.mahCompanyPlanning.claimSubmission(input.companyId)) {
-          throw new Error("MAH Company Planning submission claim changed; query the stable Task before retrying.");
-        }
-        record = options.repositories.mahCompanyPlanning.get(input.companyId)!;
+      } else if (record.state === "submitted") {
+        // A confirmed receipt owns the stable identity. A temporarily missing readback is polled,
+        // never resubmitted, until MAH exposes the admitted Task or the deadline is reached.
       } else {
-        // A pre-minted UUID is MAH's idempotency key. After proving that UUID is absent, a process
-        // interrupted before or during submit may invoke submit again with the same identity; MAH's
-        // unique Task identity admits it once or reports the already-existing Task.
-        record = {
-          ...record,
-          state: "submitting",
-          detail: "Recovering MAH submission with the persisted Task identity.",
-          updatedAt: now().toISOString(),
-        };
-        options.repositories.mahCompanyPlanning.save(record);
+        if (!["prepared", "submitting", "unknown"].includes(record.state)) {
+          throw new Error("MAH Company Planning submission is unresolved; the stable Task is not resubmitted.");
+        }
+        if (record.state !== "prepared") {
+          record = {
+            ...record,
+            state: "unknown",
+            taskNotFoundCount: (record.taskNotFoundCount ?? 0) + 1,
+            detail: "Cordantry is confirming that the original MAH Task does not exist.",
+            updatedAt: now().toISOString(),
+          };
+          options.repositories.mahCompanyPlanning.save(record);
+        }
+        const shouldSubmit = record.state === "prepared"
+          || (record.taskNotFoundCount >= 2 && (record.submitCount ?? 0) < 2);
+        if (shouldSubmit) {
+          const requestRoot = join(input.projectRoot, ".cordantry", "mah-company-planning", activeTaskId);
+          mkdirSync(requestRoot, { recursive: true });
+          const descriptionPath = join(requestRoot, "description.md");
+          const metadataPath = join(requestRoot, "metadata.json");
+          const schemaPath = join(requestRoot, "company-plan.schema.json");
+          writeFileSync(descriptionPath, companyPlanningDescription(input.companyName, input.founderVision, record), "utf8");
+          writeFileSync(metadataPath, JSON.stringify({
+            cordantry_contract: "company-plan/v1",
+            cordantry_company_id: input.companyId,
+            ...(activeTaskId === record.mahTaskId ? {} : { cordantry_correction_of: record.mahTaskId }),
+          }), "utf8");
+          writeFileSync(schemaPath, JSON.stringify(companyPlanOutputSchema), "utf8");
+          if (record.state === "prepared") {
+            if (!options.repositories.mahCompanyPlanning.claimSubmission(input.companyId)) {
+              throw new Error("MAH Company Planning submission claim changed; query the stable Task before retrying.");
+            }
+            record = options.repositories.mahCompanyPlanning.get(input.companyId)!;
+          } else {
+            // A pre-minted UUID is MAH's idempotency key. After two independent missing
+            // readbacks, the one recovery submit reuses that identity.
+            record = {
+              ...record,
+              state: "submitting",
+              detail: "Recovering MAH submission with the persisted Task identity.",
+              updatedAt: now().toISOString(),
+            };
+            options.repositories.mahCompanyPlanning.save(record);
+          }
+          record = {
+            ...record,
+            submitCount: (record.submitCount ?? 0) + 1,
+            state: "submitting",
+            updatedAt: now().toISOString(),
+          };
+          options.repositories.mahCompanyPlanning.save(record);
+          const submitted = await command([
+            "task", "submit",
+            "--cwd", mahProjectRoot,
+            "--task-id", activeTaskId,
+            "--description-file", descriptionPath,
+            "--title", `Plan company ${input.companyId}`,
+            "--meta-file", metadataPath,
+            "--attach", schemaPath,
+            "--no-write",
+            "--format", "json",
+          ]);
+          let response: { task_id?: string; error?: { message?: string } } | null = null;
+          try { response = JSON.parse(submitted.stdout) as { task_id?: string; error?: { message?: string } }; } catch { /* recorded below */ }
+          const accepted = submitted.exitCode === 0 && response?.task_id === activeTaskId;
+          const submissionDetail = response?.error?.message || submitted.stderr || "MAH submission result is ambiguous.";
+          record = {
+            ...record,
+            state: accepted ? "submitted" : "unknown",
+            detail: accepted ? "MAH Company Planning Task submitted." : submissionDetail,
+            updatedAt: now().toISOString(),
+          };
+          options.repositories.mahCompanyPlanning.save(record);
+        }
       }
-      record = {
-        ...record,
-        submitCount: (record.submitCount ?? 0) + 1,
-        state: "submitting",
-        updatedAt: now().toISOString(),
-      };
-      options.repositories.mahCompanyPlanning.save(record);
-      const submitted = await command([
-        "task", "submit",
-        "--cwd", mahProjectRoot,
-        "--task-id", activeTaskId,
-        "--description-file", descriptionPath,
-        "--title", `Plan company ${input.companyId}`,
-        "--meta-file", metadataPath,
-        "--attach", schemaPath,
-        "--no-write",
-        "--format", "json",
-      ]);
-      let response: { task_id?: string; error?: { message?: string } } | null = null;
-      try { response = JSON.parse(submitted.stdout) as { task_id?: string; error?: { message?: string } }; } catch { /* recorded below */ }
-      const accepted = submitted.exitCode === 0 && response?.task_id === activeTaskId;
-      const submissionDetail = response?.error?.message || submitted.stderr || "MAH submission result is ambiguous.";
-      record = {
-        ...record,
-        state: accepted ? "submitted" : "unknown",
-        detail: accepted ? "MAH Company Planning Task submitted." : submissionDetail,
-        updatedAt: now().toISOString(),
-      };
-      options.repositories.mahCompanyPlanning.save(record);
+      await new Promise((resolveWait) => setTimeout(resolveWait, options.pollMs ?? 1_000));
       observation = await observeTask(command, activeTaskId, mahProjectRoot);
-      if (!accepted && observation.kind === "missing") {
-        record = {
-          ...record,
-          state: "unknown",
-          taskNotFoundCount: (record.taskNotFoundCount ?? 0) + 1,
-          detail: `${submissionDetail} Cordantry is confirming that the original MAH Task does not exist.`,
-          updatedAt: now().toISOString(),
-        };
-        options.repositories.mahCompanyPlanning.save(record);
-        throw new Error(record.detail);
-      }
-      if (!accepted && observation.kind !== "available") throw new Error(record.detail);
-    } else if (observation.kind === "unknown") {
-      options.repositories.mahCompanyPlanning.save({
-        ...record,
-        state: "unknown",
-        detail: observation.detail,
-        updatedAt: now().toISOString(),
-      });
-      throw new Error(observation.detail);
     }
-
-    const deadline = new Date(record.reconciliationDeadline).getTime();
     for (;;) {
       if (observation.kind === "available" && observation.status === "completed") {
         const rawPlan = await readCompanyPlanArtifact(command, activeTaskId, mahProjectRoot);
@@ -223,7 +210,17 @@ export function createMahCompanyPlanProvider(options: MahCompanyPlanProviderOpti
         throw new Error(detail);
       }
       if (observation.kind !== "available") {
-        throw new Error("MAH Company Planning Task readback became unavailable; it is not resubmitted.");
+        if (now().getTime() >= deadline) {
+          throw new Error("MAH Company Planning Task readback remained unavailable; it is not resubmitted.");
+        }
+        const detail = observation.kind === "unknown"
+          ? observation.detail
+          : "Cordantry is confirming the admitted MAH Company Planning Task.";
+        record = { ...record, state: "unknown", detail, updatedAt: now().toISOString() };
+        options.repositories.mahCompanyPlanning.save(record);
+        await new Promise((resolveWait) => setTimeout(resolveWait, options.pollMs ?? 1_000));
+        observation = await observeTask(command, activeTaskId, mahProjectRoot);
+        continue;
       }
       if (now().getTime() >= deadline) throw new Error(`MAH Company Planning Task remains ${observation.status}; it is not resubmitted.`);
       await new Promise((resolveWait) => setTimeout(resolveWait, options.pollMs ?? 1_000));
