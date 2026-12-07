@@ -24,6 +24,8 @@ The three legacy pages overlapped. Counts of blocked work, Human Actions and Wai
   - all companies, with switching and Create New Company. The Onboarding Wizard opens with a Cancel button when a company already exists;
   - the interface language.
 - **Startup**: the app opens the last company, then the most recently updated `active` company, then the Onboarding Wizard when no company exists. There is no company picker page.
+- **First entry after planning**: when company planning completes, the founder enters CEO Office with **Plan** selected so the new company structure is visible before the activity timeline takes over normal use.
+- **Department separation**: CEO Office may summarize every Department and Assignment in Plan, but it never expands every Department's Assignment Cards into one long page. Selecting a Department in the rail opens that Department's own page.
 
 **CEO Office (three columns)**
 
