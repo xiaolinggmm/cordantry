@@ -65,7 +65,7 @@ Related plan impact:
 - `execution-health-p5-report.md`: aligned, but `brief-only-v1` recovery should become a fallback for terminal brief failures, not the expected route for Claude Code structured-brief incompatibility.
 - `open-issues-execution-budget-and-brief-quality.md`: aligned. The earlier observation that brief time and task execution time must be distinguished remains true; this plan further distinguishes a degraded brief from a failed task.
 - `department-subtask-handoff-and-acceptance-repair-plan.md` and `accepted-business-artifact-gated-dependencies-plan.md`: aligned. This plan preserves accepted/current Business Artifact handoffs and does not loosen downstream readiness.
-- `ceo-office-unified-information-layer-plan.md`: no direct conflict. Its "Structured Output Contract" phase is about task completion reports, not the pre-dispatch execution brief.
+- ADR 0052 and the current Cordantry Project Assignment Result design: no direct conflict. Their six-question Assignment progress contract governs Founder-facing plan and completion facts, not this pre-dispatch execution brief.
 
 ## Current Failure Chain
 

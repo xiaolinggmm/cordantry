@@ -1,5 +1,7 @@
 # Task Completion Events And CEO Attention Rollups
 
+Status: historical. ADR 0052 and the current Cordantry Project PRD supersede this ADR's task-progress presentation rules. In particular, routine Assignment progress is always available through the shared six-question Assignment projection; “selective attention” controls interruption and pending queues, not whether ordinary work is visible. The acceptance and attention-routing rationale below remains decision history where it does not conflict with that contract.
+
 Cordantry will move CEO Office away from a review-queue-centered operating model and toward a company-state model based on Task Completion Events, Next Step Routing, and CEO Attention Rollups. Every completed or blocked task should produce a durable business-state change that records department ownership, dependency impact, remaining Vision Gaps, and proposed Next Step Items, but only exceptions, decision points, Human Actions, cross-department impacts, goal-stage changes, and executive summaries should interrupt CEO Office.
 
 ## Considered Options

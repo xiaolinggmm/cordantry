@@ -21,6 +21,13 @@ Cordantry owns the Company model, structural contracts, business dependencies, s
 bindings, accepted Results, and Founder-facing projections. MAH owns Agent/model selection, capacity,
 execution, retries, workspaces, governance acceptance, and execution recovery.
 
+The current Founder-facing Assignment contract is defined by ADR 0052 and the Cordantry Project PRD.
+Each Assignment carries enough Plan information for a waiting or running card, and each accepted Result
+adds display-ready completion and output fields. One server-side progress projection combines those facts
+with the dependency graph and Workflow Coordinator state so every Assignment card answers its Plan
+position, state and reason, completed/current work, actual/expected outputs, downstream impact, and actual
+next Plan step. Views do not summarize raw MAH text or invent their own next step.
+
 There is no direct Codex/Claude adapter, provider availability router, local execution scheduler, or
 fallback execution plane in Cordantry.
 
@@ -92,8 +99,11 @@ identity. It does not resubmit the Assignment or invoke another execution plane.
 Result acceptance, Assignment completion, and activation of direct dependents occur in one SQLite
 transaction. A different digest cannot replace an accepted Result.
 
-Product Direction is a distinct route. It remains waiting until its Founder/MAH Direction and
-Roadmap flow is implemented; the ordinary coordinator never submits it as ordinary work.
+Product Direction is a distinct route, and the ordinary coordinator never submits it as ordinary
+work. The current prototype leaves this route waiting until its Founder/MAH Direction and Roadmap
+flow is implemented. ADR 0052 and the target design classify that as a delivery gap: once its
+prerequisites are satisfied, its Founder-facing projection must say that Direction preparation or a
+Founder decision is next, never that earlier work is still incomplete.
 
 ## API
 
@@ -112,8 +122,8 @@ Mutations:
 - `POST /api/companies/:id/stop`
 
 The public snapshot contains only Company, Objective, Department, Assignment, dependency, business
-stage/status, typed Problem, and accepted Result projections. It never exposes MAH Task IDs, commands,
-prompts, raw logs, workspaces, or legacy Task/Run/Agent execution objects.
+stage/status, typed Problem, accepted Result, and the shared Assignment progress projection. It never
+exposes MAH Task IDs, commands, prompts, raw logs, workspaces, or legacy Task/Run/Agent execution objects.
 
 ## Company controls
 

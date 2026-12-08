@@ -1,5 +1,7 @@
 # CEO Office Surfaces Business Outcomes, Not Review Mechanics
 
+Status: historical. ADR 0052 and the current Cordantry Project PRD supersede this ADR's Task Outcome Summary and task-card presentation contract. Founder Decisions and automatic-acceptance history below remain evidence where they do not conflict; current Assignment cards use the shared six-question progress projection and distinguish the Plan's actual next step from an executing Agent's recommendation.
+
 Cordantry will stop routing every valid deliverable through a manual CEO Review gate. Internal deliverables are accepted automatically by default; the only thing a completed task puts in front of the founder is a **Founder Decision** — a choice among viable options for a strategic decision the runtime must not make on its own. What the founder reads about a completed task is its **Task Outcome Summary** — the conclusion and what it means for the objective — not the proof file, workspace path, and validation status that back it.
 
 ## Considered Options

@@ -9,11 +9,13 @@ Cordantry will remove its direct Codex and Claude Code dispatch layer. MAH is th
 
 This decision supersedes ADR 0050, both ADR 0051 files, and the direct-execution boundary retained from ADR 0049. Historical ADRs remain decision evidence; they are not compatibility requirements.
 
+The Cordantry Project PRD and its current Company planning, Assignment Result, and product-experience designs own the Founder-facing progress contract. They supersede the task-progress presentation portions of ADR 0014, ADR 0017, ADR 0018, ADR 0019, and their implementation plans. Those ADRs remain evidence for acceptance, attention, and final-report decisions that do not conflict with the current contract.
+
 ## Decision
 
 Cordantry submits the Founder Vision as a MAH Company Planning Task. A MAH-selected Agent derives a Company Plan that conforms to a Cordantry-owned schema. The Agent decides the plan's business content. Cordantry validates identities, references and structure. It does not replace the Agent's business judgment.
 
-The Company Plan contains objectives, dynamic Departments, Department Assignments, business dependencies and one Execution Route for each Assignment. Departments are not a fixed catalog. A later immutable Plan Revision can add, merge, rename or retire Departments and future Assignments while preserving history.
+The Company Plan contains objectives, dynamic Departments, Department Assignments, business dependencies and one Execution Route for each Assignment. Every Assignment also carries the concise business purpose, stable Plan position, expected Result, expected outputs, acceptance criteria, and dependency facts needed for its Founder-facing progress projection. Departments are not a fixed catalog. A later immutable Plan Revision can add, merge, rename or retire Departments and future Assignments while preserving history.
 
 Cordantry retains a small Workflow Coordinator. It activates an Assignment only after its business dependencies are satisfied, submits it once through the selected route, and stores stable cross-system references. It does not select an Agent or model, operate a workspace, schedule Attempts, or implement execution retry.
 
@@ -25,7 +27,7 @@ A product-capability or product-architecture Assignment does not enter the Roadm
 
 All relationships use stable IDs and source references. Cordantry does not infer lineage from titles. It stores Assignment-to-Task and Assignment-to-Direction references. It also retains the Direction-to-Roadmap-to-Slice-to-Change-Request-to-Work lineage needed for status projection and audit.
 
-MAH Task completion is not Cordantry business completion. Cordantry accepts only a schema-valid Assignment Result with an accountable Agent's Assignment Result Judgment. Cordantry validates structure, identities and references. It does not replace the Agent's semantic decision. An accepted Assignment Result can satisfy dependencies and become bounded input to downstream Tasks. Raw logs and unvalidated output are never downstream business input.
+MAH Task completion is not Cordantry business completion. Cordantry accepts only a schema-valid Assignment Result with an accountable Agent's Assignment Result Judgment. The Result contains separate, display-ready fields for a concise completion conclusion, delivered outputs, material business outcomes, limitations, and the executing Agent's follow-up recommendation. Cordantry validates structure, identities and references. It does not replace the Agent's semantic decision or derive those fields from long-form output with keywords, truncation, or templates. An accepted Assignment Result can satisfy dependencies and become bounded input to downstream Tasks. Raw logs and unvalidated output are never downstream business input.
 
 Assignment Result acceptance and direct dependent activation are one transaction. Cordantry cannot expose a completed Assignment before its accepted result and resulting dependency changes are durable.
 
@@ -40,6 +42,12 @@ Significant new evidence does not overwrite the current Company Plan. A changed 
 Cordantry shows only company and product language. It does not expose MAH Task, Work, Attempt, Session, Work Queue, raw log, governance text, prompt or technical state as a user-facing object. The product surface shows Departments, Assignments, expected outcomes, accepted results, Product Directions, product delivery stages and required Founder actions.
 
 MAH outputs must contain schema-valid business projection fields. Cordantry combines those fields with deterministic status templates. It never falls back to raw MAH content when a business projection is missing.
+
+Every Founder-facing Assignment card answers the same six questions in waiting, running, decision-needed, completed, blocked, and stopped states: its Plan position; current state and reason; what it completed or is completing; what it produced or is expected to produce; what it advanced or will advance; and the actual next step in the current Plan. The full Result, judgment rationale, evidence, limitations, and Agent recommendation remain available as expanded detail.
+
+One server-side Assignment progress projection combines the current Company Plan, accepted Result, dependency graph, and Workflow Coordinator state. CEO Office, Department, Results and progress, and Deliverables views consume that projection instead of reinterpreting Assignment facts independently. The actual next step comes from the current Plan and operating state; the executing Agent's recommendation remains a separate Result field.
+
+An Assignment's Plan position identifies work but is not a completion percentage and does not linearize parallel dependencies. A Product Direction Assignment whose prerequisites are satisfied must project its real Direction or Founder-decision stage; it must not remain labelled as waiting for earlier work merely because the ordinary Assignment coordinator does not submit it.
 
 Founder Inbox is a projection, not a second approval system. It aggregates pending Directions, Help Cases, Tasks waiting for business input, failed Company Planning, re-planning suggestions and other high-impact choices. A Founder action is written back to the original MAH or Cordantry source object.
 
