@@ -6,7 +6,7 @@ You give Cordantry a Founder Vision. Cordantry asks MAH to produce a company pla
 
 Cordantry runs on your computer. It works inside a project that you select.
 
-- [Website](https://xiaolinggmm.github.io/cordantry/)
+- [Website](https://xiaolinggmm.github.io/cordantry-site/)
 - [Desktop app](https://github.com/xiaolinggmm/cordantry/releases/latest)
 - [Source code](https://github.com/xiaolinggmm/cordantry)
 
