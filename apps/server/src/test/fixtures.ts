@@ -24,7 +24,9 @@ export function seedOrganization(repositories: ReturnType<typeof createRepositor
 export function assignment(overrides: Partial<DepartmentAssignment> = {}): DepartmentAssignment {
   return {
     id: "assignment-1", companyId: company.id, departmentId: "department-1", objectiveId: "objective-1",
-    title: "Implement the change", expectedOutcome: "The change is verified", dependsOnAssignmentIds: [],
+    title: "Implement the change", purpose: "Make the requested behavior available",
+    expectedOutcome: "The change is verified", expectedOutputs: ["Working change"],
+    acceptanceCriteria: ["The behavior is verified"], dependsOnAssignmentIds: [],
     route: { kind: "ordinary_task", rationale: "Implementation work" }, order: 0, stage: "research", status: "ready",
     directionKey: null, ...overrides,
   };

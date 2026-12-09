@@ -19,10 +19,10 @@ async function start(provider?: CompanyPlanProvider) {
 }
 
 const plan = {
-  schemaVersion: 1 as const, company: { name: "MAH Company" },
+  schemaVersion: 2 as const, company: { name: "MAH Company" },
   objectives: [{ id: "objective-1", title: "Launch" }],
   departments: [{ id: "department-1", name: "Product", responsibility: "Deliver" }],
-  assignments: [{ id: "assignment-1", departmentId: "department-1", objectiveId: "objective-1", title: "Build", expectedOutcome: "Built", dependsOnAssignmentIds: [], route: { kind: "ordinary_task" as const, rationale: "Execution" }, order: 0, stage: "research" as const }],
+  assignments: [{ id: "assignment-1", departmentId: "department-1", objectiveId: "objective-1", title: "Build", purpose: "Make the first useful capability available", expectedOutcome: "Built", expectedOutputs: ["Working capability"], acceptanceCriteria: ["The capability is verified"], dependsOnAssignmentIds: [], route: { kind: "ordinary_task" as const, rationale: "Execution" }, order: 0, stage: "research" as const }],
 };
 
 describe("MAH-only company API", () => {
@@ -38,6 +38,14 @@ describe("MAH-only company API", () => {
     expect(planningInput).toMatchObject({ companyName: "Creator Studio", founderVision: "Build it" });
     expect(state.assignments).toHaveLength(1);
     expect(state.assignments[0]).not.toHaveProperty("companyId");
+    expect(state.assignments[0].progress).toMatchObject({
+      position: { assignmentNumber: 1, objectiveNumber: 1 },
+      state: { reason: "ready" },
+      work: { kind: "planned", summary: "Make the first useful capability available" },
+      outputs: { kind: "expected", items: [{ label: "Working capability" }] },
+      impact: { kind: "will_advance", objectiveTitle: "Launch" },
+      nextStep: { kind: "start_assignment", title: "Build" },
+    });
     expect(JSON.stringify(state)).not.toMatch(/executionMode|selectedCeoAgentId|assigneeAgentId|leadAgentId/);
     runtime.database.close();
   });

@@ -1,7 +1,8 @@
-import { createId as defaultCreateId, companyPlanSchema, type Company } from "@cordantry/core";
+import { assignmentResultSchema, createId as defaultCreateId, companyPlanSchema, type Company } from "@cordantry/core";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { createRepositories, StoredCompanyProblem } from "../db/repositories";
 import { EventStream } from "../events/sse";
+import { projectAssignmentProgress } from "../runtime/assignmentProgress";
 import { serveDashboardFile } from "./staticDashboard";
 
 export type CompanyPlanProvider = (input: { companyId: string; companyName: string; founderVision: string; projectRoot: string }) => Promise<unknown>;
@@ -194,19 +195,26 @@ function appendEvent(options: ApiServerOptions, company: Company, kind: string, 
 }
 
 function companyState(company: Company, repositories: ReturnType<typeof createRepositories>) {
+  const objectives = repositories.listObjectives(company.id);
+  const assignments = repositories.listDepartmentAssignments(company.id);
+  const results = new Map(assignments.flatMap((assignment) => {
+    const accepted = assignmentResultSchema.safeParse(repositories.assignmentExecution.getResult(assignment.id)?.result);
+    return accepted.success ? [[assignment.id, accepted.data] as const] : [];
+  }));
   return {
-    schemaVersion: 1, kind: "company_state",
+    schemaVersion: 2, kind: "company_state",
     lastEventSequence: Math.max(0, ...repositories.listCompanyEventsForCompany(company.id).map((event) => event.sequence)),
     company: publicCompany(company), problem: repositories.getCompanyProblem(company.id),
-    objectives: repositories.listObjectives(company.id).map(({ id: objectiveId, title, status, priority }) => ({ id: objectiveId, title, status, priority })),
+    objectives: objectives.map(({ id: objectiveId, title, status, priority }) => ({ id: objectiveId, title, status, priority })),
     departments: repositories.listDepartments(company.id).map(({ id: departmentId, name, responsibility }) => ({ id: departmentId, name, responsibility })),
-    assignments: repositories.listDepartmentAssignments(company.id).map((assignment) => {
+    assignments: assignments.map((assignment) => {
       const { companyId: _companyId, ...publicAssignment } = assignment;
-      const result = repositories.assignmentExecution.getResult(assignment.id)?.result;
+      const result = results.get(assignment.id);
       return { ...publicAssignment, result: result ? {
-        resultSummary: result.resultSummary, keyFindings: result.keyFindings, completedOutcome: result.completedOutcome,
-        limitations: result.limitations, recommendedNextAction: result.recommendedNextAction,
-      } : null };
+        completionSummary: result.completionSummary, deliveredOutputs: result.deliveredOutputs,
+        keyOutcomes: result.keyOutcomes, limitations: result.limitations,
+        handoffFacts: result.handoffFacts, recommendedFollowUp: result.recommendedFollowUp,
+      } : null, progress: projectAssignmentProgress(assignment, assignments, objectives, results) };
     }),
   };
 }

@@ -1,3 +1,5 @@
+import type { AssignmentProgress } from "@cordantry/core";
+
 export type CompanySummary = {
   id: string;
   name: string;
@@ -21,18 +23,29 @@ export type DepartmentAssignmentSummary = {
   departmentId: string;
   objectiveId: string;
   title: string;
+  purpose: string;
   expectedOutcome: string;
+  expectedOutputs: string[];
+  acceptanceCriteria: string[];
   dependsOnAssignmentIds: string[];
   route: { kind: "ordinary_task" | "product_direction"; rationale: string };
   order: number;
   stage: string;
   status: string;
   directionKey?: string | null;
-  result?: { resultSummary: string; keyFindings: string[]; completedOutcome: string; limitations: string[]; recommendedNextAction: string } | null;
+  result?: {
+    completionSummary: string;
+    deliveredOutputs: Array<{ label: string; summary: string; artifactReferences: string[] }>;
+    keyOutcomes: string[];
+    limitations: string[];
+    handoffFacts: Array<{ key: string; value: string }>;
+    recommendedFollowUp: string;
+  } | null;
+  progress: AssignmentProgress;
 };
 
 export type CompanyStateResponse = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   kind: "company_state";
   lastEventSequence: number;
   company: CompanySummary;

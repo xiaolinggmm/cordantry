@@ -115,11 +115,12 @@ export function createRepositories(database: DatabaseClient) {
 
     createDepartmentAssignment(assignment: DepartmentAssignment): void {
       database.prepare(`INSERT INTO department_assignments(
-        id, company_id, department_id, objective_id, title, expected_outcome,
-        depends_on_assignment_ids, route, plan_order, stage, status, direction_key
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+        id, company_id, department_id, objective_id, title, purpose, expected_outcome,
+        expected_outputs, acceptance_criteria, depends_on_assignment_ids, route, plan_order, stage, status, direction_key
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
         assignment.id, assignment.companyId, assignment.departmentId, assignment.objectiveId,
-        assignment.title, assignment.expectedOutcome, JSON.stringify(assignment.dependsOnAssignmentIds),
+        assignment.title, assignment.purpose, assignment.expectedOutcome,
+        JSON.stringify(assignment.expectedOutputs), JSON.stringify(assignment.acceptanceCriteria), JSON.stringify(assignment.dependsOnAssignmentIds),
         JSON.stringify(assignment.route), assignment.order, assignment.stage, assignment.status,
         assignment.directionKey ?? null,
       );
@@ -140,8 +141,19 @@ type CompanyRow = { id: string; name: string; founder_vision: string; status: Co
 type CompanyEventRow = { id: string; company_id: string; type: string; message: string; created_at: string; status: Company["status"] | null; sequence: number; kind: string; occurred_at: string; business_payload: string };
 type ObjectiveRow = { id: string; company_id: string; title: string; status: Objective["status"]; priority: number };
 type DepartmentRow = { id: string; company_id: string; name: string; responsibility: string };
-type AssignmentRow = { id: string; company_id: string; department_id: string; objective_id: string; title: string; expected_outcome: string; depends_on_assignment_ids: string; route: string; plan_order: number; stage: DepartmentAssignment["stage"]; status: DepartmentAssignment["status"]; direction_key: string | null };
+type AssignmentRow = { id: string; company_id: string; department_id: string; objective_id: string; title: string; purpose: string; expected_outcome: string; expected_outputs: string; acceptance_criteria: string; depends_on_assignment_ids: string; route: string; plan_order: number; stage: DepartmentAssignment["stage"]; status: DepartmentAssignment["status"]; direction_key: string | null };
 
 const mapCompany = (row: CompanyRow): Company => ({ id: row.id, name: row.name, founderVision: row.founder_vision, status: row.status, creationIdempotencyKey: row.creation_idempotency_key, creationInput: row.creation_input ? JSON.parse(row.creation_input) : null, createdAt: row.created_at, updatedAt: row.updated_at });
 const mapCompanyEvent = (row: CompanyEventRow): CompanyEvent => ({ id: row.id, companyId: row.company_id, type: row.type, message: row.message, createdAt: row.created_at, status: row.status, sequence: row.sequence, kind: row.kind, occurredAt: row.occurred_at, businessPayload: JSON.parse(row.business_payload) });
-const mapAssignment = (row: AssignmentRow): DepartmentAssignment => ({ id: row.id, companyId: row.company_id, departmentId: row.department_id, objectiveId: row.objective_id, title: row.title, expectedOutcome: row.expected_outcome, dependsOnAssignmentIds: JSON.parse(row.depends_on_assignment_ids), route: JSON.parse(row.route), order: row.plan_order, stage: row.stage, status: row.status, directionKey: row.direction_key });
+const mapAssignment = (row: AssignmentRow): DepartmentAssignment => {
+  const expectedOutputs = JSON.parse(row.expected_outputs) as string[];
+  const acceptanceCriteria = JSON.parse(row.acceptance_criteria) as string[];
+  return {
+    id: row.id, companyId: row.company_id, departmentId: row.department_id, objectiveId: row.objective_id,
+    title: row.title, purpose: row.purpose || row.expected_outcome, expectedOutcome: row.expected_outcome,
+    expectedOutputs: expectedOutputs.length ? expectedOutputs : [row.expected_outcome],
+    acceptanceCriteria: acceptanceCriteria.length ? acceptanceCriteria : [row.expected_outcome],
+    dependsOnAssignmentIds: JSON.parse(row.depends_on_assignment_ids), route: JSON.parse(row.route),
+    order: row.plan_order, stage: row.stage, status: row.status, directionKey: row.direction_key,
+  };
+};

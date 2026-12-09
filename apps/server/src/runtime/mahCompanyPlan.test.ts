@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 const plan = {
-  schemaVersion: 1 as const,
+  schemaVersion: 2 as const,
   company: { name: "Creator Studio" },
   objectives: [{ id: "objective-1", title: "Launch" }],
   departments: [{ id: "department-1", name: "Product", responsibility: "Deliver" }],
@@ -22,7 +22,10 @@ const plan = {
     departmentId: "department-1",
     objectiveId: "objective-1",
     title: "Build",
+    purpose: "Make the first useful capability available",
     expectedOutcome: "Built",
+    expectedOutputs: ["Working capability"],
+    acceptanceCriteria: ["The capability is verified"],
     dependsOnAssignmentIds: [],
     route: { kind: "ordinary_task" as const, rationale: "Execution" },
     order: 0,

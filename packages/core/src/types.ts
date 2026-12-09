@@ -36,13 +36,53 @@ export type DepartmentAssignment = {
   departmentId: string;
   objectiveId: string;
   title: string;
+  purpose: string;
   expectedOutcome: string;
+  expectedOutputs: string[];
+  acceptanceCriteria: string[];
   dependsOnAssignmentIds: string[];
   route: CompanyPlanRoute;
   order: number;
   stage: AssignmentStage;
   status: AssignmentBusinessStatus;
   directionKey?: string | null;
+};
+
+export type AssignmentProgress = {
+  assignmentId: string;
+  position: {
+    assignmentNumber: number;
+    objectiveNumber: number;
+    objectiveTitle: string;
+  };
+  state: {
+    status: AssignmentBusinessStatus;
+    stage: AssignmentStage;
+    reason: "dependencies" | "ready" | "running" | "completed" | "founder_decision" | "product_direction" | "stopped";
+    waitingForAssignmentIds: string[];
+  };
+  work: {
+    kind: "planned" | "in_progress" | "completed" | "stopped";
+    summary: string;
+  };
+  outputs: {
+    kind: "expected" | "delivered";
+    items: Array<{ label: string; summary?: string }>;
+  };
+  impact: {
+    kind: "will_advance" | "advanced" | "blocked";
+    objectiveTitle: string;
+    downstreamAssignments: Array<{
+      id: string;
+      title: string;
+      status: AssignmentBusinessStatus;
+      remainingDependencyIds: string[];
+    }>;
+  };
+  nextStep:
+    | { kind: "start_assignment" | "continue_assignment" | "prepare_product_direction" | "founder_decision"; assignmentId: string; title: string }
+    | { kind: "await_dependencies"; waitingForAssignmentIds: string[] }
+    | { kind: "complete" | "stopped" };
 };
 
 export type CompanyEvent = {

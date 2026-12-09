@@ -188,7 +188,7 @@ function createTempProjectRoot(): string {
 }
 function companyPlan() {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     company: { name: "Creator Validation Studio" },
     objectives: [{ id: "objective-validate-demand", title: "Validate creator demand" }],
     departments: [{
@@ -201,7 +201,10 @@ function companyPlan() {
       departmentId: "department-user-research",
       objectiveId: "objective-validate-demand",
       title: "Interview independent creators",
+      purpose: "Learn which creator workflow problem is urgent enough to solve.",
       expectedOutcome: "A ranked list of painful cropping workflows.",
+      expectedOutputs: ["Interview evidence", "Ranked workflow problems"],
+      acceptanceCriteria: ["Relevant creators were interviewed"],
       dependsOnAssignmentIds: [],
       route: { kind: "ordinary_task", rationale: "This is ordinary business research." },
       order: 0,

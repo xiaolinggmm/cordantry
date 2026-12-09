@@ -39,11 +39,16 @@
 .plan-assignment { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--edge-highlight); border-radius: var(--r-reading); background: var(--surface-reading); }
 .plan-assignment-title { display: flex; align-items: start; justify-content: space-between; gap: 18px; }
 .plan-assignment-title h4 { margin-top: 3px; font-size: 17px; font-weight: 600; }
-.plan-assignment>p { color: var(--text-secondary); font-size: 14px; }
-.plan-assignment .plan-dependency { padding-top: 12px; border-top: 1px solid var(--edge-divider); color: var(--text-primary); }
-.plan-assignment section { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--edge-divider); }
-.plan-assignment section h5 { font-size: 14px; font-weight: 600; }
-.plan-assignment section ul { padding-left: 18px; list-style: disc; }
+.plan-progress-section { display: grid; grid-template-columns: minmax(130px,.32fr) minmax(0,1fr); gap: 16px; padding-top: 14px; border-top: 1px solid var(--edge-divider); }
+.plan-progress-section h5 { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.plan-progress-section p,.plan-progress-section li { font-size: 14px; line-height: 1.45; }
+.plan-progress-section ul { display: grid; gap: 6px; }
+.plan-progress-section li { display: grid; gap: 2px; }
+.plan-progress-section li span,.plan-supporting { color: var(--text-secondary); font-size: 13px; font-weight: 400; }
+.plan-result-details { padding-top: 14px; border-top: 1px solid var(--edge-divider); font-size: 13px; }
+.plan-result-details summary { width: fit-content; cursor: pointer; color: var(--text-secondary); }
+.plan-result-details>div { display: grid; gap: 8px; margin-top: 12px; padding: 14px; border-radius: var(--r-reading); background: var(--c-warm); }
+.plan-result-details ul { padding-left: 18px; list-style: disc; }
 .plan-composer { flex: 0 0 auto; margin-top: auto; padding: 16px 28px 22px; border-top: 1px solid var(--edge-divider); background: color-mix(in srgb,var(--surface-panel) 94%,transparent); }
 .plan-composer label { display: block; margin: 0 0 7px 4px; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
 .plan-composer>div { display: flex; gap: 8px; }
@@ -69,4 +74,4 @@
 .plan-rail-bottom { display: grid; gap: 3px; margin-top: auto; padding-top: 14px; border-top: 1px solid var(--edge-divider); }
 @media(max-width:1199px){.plan-workspace{grid-template-columns:minmax(0,1fr);overflow-y:auto}.plan-main{min-height:680px}.plan-needs{min-height:auto;overflow:visible}}
 @media(max-width:920px){.plan-workbench{height:auto;min-height:calc(100dvh - 2 * var(--page-gutter));flex-direction:column;overflow:visible}.plan-rail{width:100%;flex:none;flex-direction:row;align-items:center;gap:4px;padding:12px;border-right:0;border-bottom:1px solid var(--edge-divider);overflow-x:auto}.plan-company{min-width:180px;margin:0 8px 0 0}.plan-rail-label{display:none}.plan-departments,.plan-rail-bottom{display:flex;flex:none;gap:4px}.plan-rail-bottom{margin:0;padding:0;border:0}.plan-rail-item{display:flex;min-width:max-content}.plan-workspace{margin:0 7px 7px}}
-@media(max-width:640px){.im-ambient{padding:0}.plan-workbench{min-height:100dvh;border:0;border-radius:0}.plan-company{min-width:154px}.plan-company-mark{width:36px;height:36px}.plan-workbench-header{min-height:74px;padding:12px 16px}.plan-workbench-header h1{font-size:22px}.plan-header-actions>.inline-flex{display:none}.plan-workspace{padding:8px}.plan-department-grid{grid-template-columns:1fr}.plan-vision,.plan-overview,.plan-list{padding:20px}.plan-tabs{padding:16px 20px 0}.plan-tabs [role="tablist"]{width:100%}.plan-tabs [role="tab"]{flex:1;padding-inline:8px}.plan-composer{padding:14px 20px 18px}}
+@media(max-width:640px){.im-ambient{padding:0}.plan-workbench{min-height:100dvh;border:0;border-radius:0}.plan-company{min-width:154px}.plan-company-mark{width:36px;height:36px}.plan-workbench-header{min-height:74px;padding:12px 16px}.plan-workbench-header h1{font-size:22px}.plan-header-actions>.inline-flex{display:none}.plan-workspace{padding:8px}.plan-department-grid{grid-template-columns:1fr}.plan-vision,.plan-overview,.plan-list{padding:20px}.plan-tabs{padding:16px 20px 0}.plan-tabs [role="tablist"]{width:100%}.plan-tabs [role="tab"]{flex:1;padding-inline:8px}.plan-progress-section{grid-template-columns:1fr;gap:6px}.plan-composer{padding:14px 20px 18px}}

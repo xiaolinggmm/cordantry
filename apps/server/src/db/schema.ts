@@ -59,7 +59,10 @@ export function migrate(database: DatabaseClient): void {
       department_id TEXT NOT NULL REFERENCES departments(id) ON DELETE CASCADE,
       objective_id TEXT NOT NULL REFERENCES objectives(id) ON DELETE CASCADE,
       title TEXT NOT NULL,
+      purpose TEXT NOT NULL DEFAULT '',
       expected_outcome TEXT NOT NULL,
+      expected_outputs TEXT NOT NULL DEFAULT '[]',
+      acceptance_criteria TEXT NOT NULL DEFAULT '[]',
       depends_on_assignment_ids TEXT NOT NULL,
       route TEXT NOT NULL,
       plan_order INTEGER NOT NULL,
@@ -82,4 +85,13 @@ export function migrate(database: DatabaseClient): void {
       accepted_at TEXT NOT NULL
     );
   `);
+
+  ensureColumn(database, "department_assignments", "purpose", "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(database, "department_assignments", "expected_outputs", "TEXT NOT NULL DEFAULT '[]'");
+  ensureColumn(database, "department_assignments", "acceptance_criteria", "TEXT NOT NULL DEFAULT '[]'");
+}
+
+function ensureColumn(database: DatabaseClient, table: string, column: string, declaration: string) {
+  const columns = database.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!columns.some(({ name }) => name === column)) database.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${declaration}`);
 }

@@ -17,8 +17,9 @@ describe("Assignment coordinator", () => {
     const root = mkdtempSync(join(tmpdir(), "cordantry-assignment-")); roots.push(root);
     let submitted = false;
     const result = {
-      schemaVersion: 1, kind: "assignment_result", assignmentId: "assignment-1", resultSummary: "Done", keyFindings: ["Verified"],
-      completedOutcome: "Implemented", limitations: [], downstreamFacts: [{ key: "status", value: "ready" }], recommendedNextAction: "Continue",
+      schemaVersion: 2, kind: "assignment_result", assignmentId: "assignment-1", completionSummary: "Implemented and verified the change.",
+      deliveredOutputs: [{ label: "Working change", summary: "The requested behavior works.", artifactReferences: ["artifacts/evidence.txt"] }],
+      keyOutcomes: ["The behavior was verified"], limitations: [], handoffFacts: [{ key: "status", value: "ready" }], recommendedFollowUp: "Continue",
       judgment: { decision: "accepted", rationale: "Meets the outcome", satisfiedObligations: ["Implemented"], unsatisfiedObligations: [], evidenceReferences: ["artifacts/evidence.txt"], agentId: "codex-agent", modelId: "gpt-codex" },
     };
     const command = vi.fn<MahCommand>(async (args) => {
@@ -56,8 +57,9 @@ describe("Assignment coordinator", () => {
     repositories.assignmentExecution.saveBinding({ assignmentId: "assignment-1", companyId: "company-1", mahTaskId: "mah-task-1", projectRoot: "/mah-project", requestDigest: "digest", state: "admitted", submitCount: 1, taskNotFoundCount: 0, reconciliationDeadline: "2030-01-01T00:00:00.000Z", detail: "running", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
     let readable = false;
     const result = {
-      schemaVersion: 1, kind: "assignment_result", assignmentId: "assignment-1", resultSummary: "Done", keyFindings: [],
-      completedOutcome: "Implemented", limitations: [], downstreamFacts: [], recommendedNextAction: "Continue",
+      schemaVersion: 2, kind: "assignment_result", assignmentId: "assignment-1", completionSummary: "Implemented and verified the change.",
+      deliveredOutputs: [{ label: "Working change", summary: "The requested behavior works.", artifactReferences: [] }],
+      keyOutcomes: ["The behavior was verified"], limitations: [], handoffFacts: [], recommendedFollowUp: "Continue",
       judgment: { decision: "accepted", rationale: "Meets the outcome", satisfiedObligations: [], unsatisfiedObligations: [], evidenceReferences: [], agentId: "codex-agent", modelId: "gpt-codex" },
     };
     const command = vi.fn<MahCommand>(async (args) => {

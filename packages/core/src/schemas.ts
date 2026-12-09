@@ -4,7 +4,7 @@ const nonEmptyString = z.string().trim().min(1);
 const id = nonEmptyString;
 
 export const companyPlanSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   company: z.object({ name: nonEmptyString }).strict(),
   objectives: z.array(z.object({ id, title: nonEmptyString }).strict()).min(1),
   departments: z.array(z.object({ id, name: nonEmptyString, responsibility: nonEmptyString }).strict()).min(1),
@@ -13,7 +13,10 @@ export const companyPlanSchema = z.object({
     departmentId: id,
     objectiveId: id,
     title: nonEmptyString,
+    purpose: nonEmptyString,
     expectedOutcome: nonEmptyString,
+    expectedOutputs: z.array(nonEmptyString).min(1).max(8),
+    acceptanceCriteria: z.array(nonEmptyString).min(1).max(12),
     dependsOnAssignmentIds: z.array(id),
     route: z.object({ kind: z.enum(["ordinary_task", "product_direction"]), rationale: nonEmptyString }).strict(),
     order: z.number().int().nonnegative(),
@@ -66,15 +69,19 @@ export type CompanyPlan = z.infer<typeof companyPlanSchema>;
 const evidenceReference = nonEmptyString.refine((value) => value.startsWith("artifacts/") && !value.split("/").includes(".."), "Evidence references must name a file inside artifacts/.");
 
 export const assignmentResultSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   kind: z.literal("assignment_result"),
   assignmentId: nonEmptyString,
-  resultSummary: nonEmptyString,
-  keyFindings: z.array(nonEmptyString),
-  completedOutcome: nonEmptyString,
-  limitations: z.array(nonEmptyString),
-  downstreamFacts: z.array(z.object({ key: nonEmptyString, value: nonEmptyString }).strict()),
-  recommendedNextAction: nonEmptyString,
+  completionSummary: nonEmptyString.max(280),
+  deliveredOutputs: z.array(z.object({
+    label: nonEmptyString.max(80),
+    summary: nonEmptyString.max(280),
+    artifactReferences: z.array(evidenceReference),
+  }).strict()).min(1).max(8),
+  keyOutcomes: z.array(nonEmptyString.max(280)).min(1).max(5),
+  limitations: z.array(nonEmptyString.max(280)).max(5),
+  handoffFacts: z.array(z.object({ key: nonEmptyString, value: nonEmptyString }).strict()).max(20),
+  recommendedFollowUp: nonEmptyString.max(500),
   judgment: z.object({
     decision: z.enum(["accepted", "rejected"]),
     rationale: nonEmptyString,

@@ -18,11 +18,11 @@ it("serves the receipt and public Company Plan snapshot through the real Dashboa
     projectRoot,
     repositories,
     companyPlanProvider: async () => ({
-      schemaVersion: 1,
+      schemaVersion: 2,
       company: { name: "Creator Studio" },
       objectives: [{ id: "objective_1", title: "Validate demand" }],
       departments: [{ id: "department_1", name: "Research", responsibility: "Learn what creators need." }],
-      assignments: [{ id: "assignment_1", departmentId: "department_1", objectiveId: "objective_1", title: "Interview creators", expectedOutcome: "A ranked problem list.", dependsOnAssignmentIds: [], route: { kind: "ordinary_task", rationale: "Business research." }, order: 0, stage: "research" }],
+      assignments: [{ id: "assignment_1", departmentId: "department_1", objectiveId: "objective_1", title: "Interview creators", purpose: "Learn which creator problem is urgent enough to solve.", expectedOutcome: "A ranked problem list.", expectedOutputs: ["Interview evidence", "Ranked problem list"], acceptanceCriteria: ["Relevant creators were interviewed"], dependsOnAssignmentIds: [], route: { kind: "ordinary_task", rationale: "Business research." }, order: 0, stage: "research" }],
     }),
   });
   await new Promise<void>((resolve) => server.httpServer.listen(0, "127.0.0.1", resolve));
@@ -39,12 +39,12 @@ it("serves the receipt and public Company Plan snapshot through the real Dashboa
       snapshot = await client.getCompanyState(receipt.company.id);
     }
     expect(snapshot).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       kind: "company_state",
       company: { id: receipt.company.id, status: "active" },
       objectives: [{ id: "objective_1" }],
       departments: [{ id: "department_1" }],
-      assignments: [{ id: "assignment_1", status: "ready" }],
+      assignments: [{ id: "assignment_1", status: "ready", progress: { position: { assignmentNumber: 1 }, state: { reason: "ready" }, work: { summary: "Learn which creator problem is urgent enough to solve." }, outputs: { items: [{ label: "Interview evidence" }, { label: "Ranked problem list" }] }, impact: { objectiveTitle: "Validate demand" }, nextStep: { kind: "start_assignment" } } }],
     });
     expect(JSON.stringify({ receipt, snapshot })).not.toMatch(/taskId|executionMode|mahConfig|Work Queue|rawLog|stderr|stdout/);
   } finally {

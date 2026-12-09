@@ -46,7 +46,10 @@ async function admitAndObserveAssignment(
       departmentId: assignment.departmentId,
       objectiveId: assignment.objectiveId,
       title: assignment.title,
+      purpose: assignment.purpose,
       expectedOutcome: assignment.expectedOutcome,
+      expectedOutputs: assignment.expectedOutputs,
+      acceptanceCriteria: assignment.acceptanceCriteria,
       dependsOnAssignmentIds: assignment.dependsOnAssignmentIds,
       route: assignment.route,
       order: assignment.order,
@@ -281,13 +284,17 @@ function writeAssignmentRequest(root: string, binding: AssignmentExecutionBindin
   const schema = join(requestRoot, "assignment-result.schema.json");
   writeFileSync(description, [
     `Complete this Department Assignment: ${assignment.title}`,
+    `Purpose: ${assignment.purpose}`,
     `Expected outcome: ${assignment.expectedOutcome}`,
+    `Expected outputs: ${JSON.stringify(assignment.expectedOutputs)}`,
+    `Acceptance criteria: ${JSON.stringify(assignment.acceptanceCriteria)}`,
     "Write the canonical business result to artifacts/assignment-result.json.",
+    "Make completionSummary, deliveredOutputs, and keyOutcomes concise and display-ready. State what was actually completed and delivered; do not fill them with analysis, proposals, or future possibilities.",
     "Every judgment.evidenceReferences item must be a Task artifact path beginning with artifacts/. Never cite an absolute path, .mah path, context attachment, prompt, or governance file. Use an empty array when no additional artifact evidence is needed.",
     `Assignment ID: ${assignment.id}`,
     upstream.length ? `Accepted upstream results: ${JSON.stringify(upstream)}` : "There are no upstream results.",
   ].join("\n\n"), "utf8");
-  writeFileSync(metadata, JSON.stringify({ cordantry_contract: "assignment-result/v1", cordantry_assignment_id: assignment.id }), "utf8");
+  writeFileSync(metadata, JSON.stringify({ cordantry_contract: "assignment-result/v2", cordantry_assignment_id: assignment.id }), "utf8");
   writeFileSync(schema, JSON.stringify(assignmentResultOutputSchema), "utf8");
   return { description, metadata, schema };
 }
@@ -297,12 +304,15 @@ const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(va
 const assignmentResultOutputSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["schemaVersion", "kind", "assignmentId", "resultSummary", "keyFindings", "completedOutcome", "limitations", "downstreamFacts", "recommendedNextAction", "judgment"],
+  required: ["schemaVersion", "kind", "assignmentId", "completionSummary", "deliveredOutputs", "keyOutcomes", "limitations", "handoffFacts", "recommendedFollowUp", "judgment"],
   properties: {
-    schemaVersion: { const: 1 }, kind: { const: "assignment_result" }, assignmentId: { type: "string", minLength: 1 },
-    resultSummary: { type: "string", minLength: 1 }, keyFindings: { type: "array", items: { type: "string", minLength: 1 } }, completedOutcome: { type: "string", minLength: 1 }, limitations: { type: "array", items: { type: "string", minLength: 1 } },
-    downstreamFacts: { type: "array", items: { type: "object", additionalProperties: false, required: ["key", "value"], properties: { key: { type: "string", minLength: 1 }, value: { type: "string", minLength: 1 } } } },
-    recommendedNextAction: { type: "string", minLength: 1 },
+    schemaVersion: { const: 2 }, kind: { const: "assignment_result" }, assignmentId: { type: "string", minLength: 1 },
+    completionSummary: { type: "string", minLength: 1, maxLength: 280 },
+    deliveredOutputs: { type: "array", minItems: 1, maxItems: 8, items: { type: "object", additionalProperties: false, required: ["label", "summary", "artifactReferences"], properties: { label: { type: "string", minLength: 1, maxLength: 80 }, summary: { type: "string", minLength: 1, maxLength: 280 }, artifactReferences: { type: "array", items: { type: "string", minLength: 1, pattern: "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$)).+" } } } } },
+    keyOutcomes: { type: "array", minItems: 1, maxItems: 5, items: { type: "string", minLength: 1, maxLength: 280 } },
+    limitations: { type: "array", maxItems: 5, items: { type: "string", minLength: 1, maxLength: 280 } },
+    handoffFacts: { type: "array", maxItems: 20, items: { type: "object", additionalProperties: false, required: ["key", "value"], properties: { key: { type: "string", minLength: 1 }, value: { type: "string", minLength: 1 } } } },
+    recommendedFollowUp: { type: "string", minLength: 1, maxLength: 500 },
     judgment: { type: "object", additionalProperties: false, required: ["decision", "rationale", "satisfiedObligations", "unsatisfiedObligations", "evidenceReferences", "agentId", "modelId"], properties: { decision: { enum: ["accepted", "rejected"] }, rationale: { type: "string", minLength: 1 }, satisfiedObligations: { type: "array", items: { type: "string", minLength: 1 } }, unsatisfiedObligations: { type: "array", items: { type: "string", minLength: 1 } }, evidenceReferences: { type: "array", items: { type: "string", minLength: 1, pattern: "^artifacts/(?!.*(?:^|/)\\.\\.(?:/|$)).+" } }, agentId: { type: "string", minLength: 1 }, modelId: { type: "string", minLength: 1 } } },
   },
 };

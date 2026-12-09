@@ -109,7 +109,7 @@ export function createMahCompanyPlanProvider(options: MahCompanyPlanProviderOpti
           const schemaPath = join(requestRoot, "company-plan.schema.json");
           writeFileSync(descriptionPath, companyPlanningDescription(input.companyName, input.founderVision, record), "utf8");
           writeFileSync(metadataPath, JSON.stringify({
-            cordantry_contract: "company-plan/v1",
+            cordantry_contract: "company-plan/v2",
             cordantry_company_id: input.companyId,
             ...(activeTaskId === record.mahTaskId ? {} : { cordantry_correction_of: record.mahTaskId }),
           }), "utf8");
@@ -261,6 +261,7 @@ function companyPlanningDescription(companyName: string, founderVision: string, 
     "Derive one Cordantry Company Plan from the Founder Vision.",
     "The attached company-plan.schema.json is the required output contract.",
     "Write only the schema-valid JSON artifact to artifacts/company-plan.json in this MAH Task's canonical artifact scope.",
+    "For every Assignment, make purpose, expectedOutputs, and acceptanceCriteria concrete enough that a Founder can understand the work before it starts. Keep each item concise and display-ready.",
     "Do not expose execution details in the business artifact.",
     ...(record.correctionCount ? ["Correct the previous Company Plan. Keep its valid business meaning and fix these structural errors:", record.detail] : []),
     `Founder Company Name: ${companyName}`,

@@ -13,7 +13,10 @@ const assignment = strictObject({
     departmentId: nonEmptyString,
     objectiveId: nonEmptyString,
     title: nonEmptyString,
+    purpose: nonEmptyString,
     expectedOutcome: nonEmptyString,
+    expectedOutputs: nonEmptyArray(nonEmptyString),
+    acceptanceCriteria: nonEmptyArray(nonEmptyString),
     dependsOnAssignmentIds: { type: "array", items: nonEmptyString },
     route: strictObject({
       kind: { enum: ["ordinary_task", "product_direction"] },
@@ -22,10 +25,10 @@ const assignment = strictObject({
     order: { type: "integer", minimum: 0 },
     stage: { enum: ["research", "delivery", "acceptance", "direction_preparation", "founder_review", "product_delivery"] },
     directionKey: nonEmptyString,
-  }, ["id", "departmentId", "objectiveId", "title", "expectedOutcome", "dependsOnAssignmentIds", "route", "order", "stage"]);
+  }, ["id", "departmentId", "objectiveId", "title", "purpose", "expectedOutcome", "expectedOutputs", "acceptanceCriteria", "dependsOnAssignmentIds", "route", "order", "stage"]);
 
 export const companyPlanOutputSchema: Record<string, unknown> = strictObject({
-  schemaVersion: { const: 1 },
+  schemaVersion: { const: 2 },
   company: strictObject({ name: nonEmptyString }),
   objectives: nonEmptyArray(strictObject({ id: nonEmptyString, title: nonEmptyString })),
   departments: nonEmptyArray(strictObject({
