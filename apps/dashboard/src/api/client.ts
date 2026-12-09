@@ -100,9 +100,9 @@ async function request<T>(url: string, timeout: number, body?: unknown): Promise
   const timer = setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(url, { method: body === undefined ? "GET" : "POST", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), signal: controller.signal });
-    const value = await response.json() as T | CompanyProblem;
+    const value = await response.json() as T | (CompanyProblem & { company?: CompanySummary });
     if (!response.ok) {
-      if (isCompanyProblem(value)) throw new CompanyProblemError(value);
+      if (isCompanyProblem(value)) throw new CompanyProblemError(value, value.company);
       throw new Error((value as { error?: string }).error ?? `Request failed with ${response.status}.`);
     }
     return value as T;

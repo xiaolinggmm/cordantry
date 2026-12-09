@@ -47,12 +47,14 @@ npx cordantry start
 To start the local runtime and open the product dashboard together for this source checkout:
 
 ```bash
-pnpm preview:product
+CORDANTRY_MAH_PROJECT_ROOT=/absolute/path/to/your/mah-project pnpm preview:product
 ```
 
 The command serves the API at `http://127.0.0.1:8787`, proxies dashboard API requests to it,
 and opens the product dashboard at `http://127.0.0.1:5173/`. It does not launch the desktop app
-or the public landing page.
+or the public landing page. It exits before opening either service when
+`CORDANTRY_MAH_PROJECT_ROOT` is missing, so the Preview cannot accept a Company that it is unable
+to plan.
 
 During development, run the dashboard separately and point it at the API server:
 

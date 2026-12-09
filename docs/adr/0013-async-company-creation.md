@@ -4,6 +4,8 @@ Company creation is a durable asynchronous flow. `POST /api/companies` persists 
 
 One Founder action has one durable idempotency key. The key and Company ID are saved before planning starts. The same key and Founder Vision return the same Receipt. The same key with different input is a conflict. Network retries and restarts do not create another Company or Company Planning Operation.
 
+The Dashboard preserves that key for the current onboarding draft until the server returns a Company identity. A Founder-facing Company Problem that includes the saved Company moves the Dashboard to that Company's recovery view. Recheck continues the same Company; it does not leave the Founder on the input form or create another Company. If a previously selected Company no longer exists, the Dashboard removes the stale local selection and falls back to another existing Company or fresh onboarding.
+
 Company Planning publishes six durable events: request accepted, plan requested, artifact received, plan validated, organization created and company ready. Each event has an ID, Company ID, monotonic Company sequence, kind, occurrence time and business payload. The events contain safe business fields. They do not contain MAH Task IDs, raw logs or execution configuration. The Company State Snapshot includes `lastEventSequence`. The Dashboard reads the Snapshot after every connection gap and resumes from that Company Event Position.
 
 A successful plan moves the Company to `active`. A confirmed terminal planning failure moves it to `creation_failed`. An unknown MAH submission result starts Company Planning Reconciliation and keeps the Company in `creating` until the bounded reconciliation has a confirmed result.

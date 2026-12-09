@@ -9,7 +9,7 @@ interface CommandPlan {
   env: Record<string, string>;
 }
 
-export function createProductPreviewPlan(projectRoot: string): {
+export function createProductPreviewPlan(projectRoot: string, mahProjectRoot: string): {
   runtime: CommandPlan;
   dashboard: CommandPlan;
 } {
@@ -21,6 +21,7 @@ export function createProductPreviewPlan(projectRoot: string): {
       env: {
         CORDANTRY_PORT: "8787",
         INIT_CWD: projectRoot,
+        CORDANTRY_MAH_PROJECT_ROOT: mahProjectRoot,
       },
     },
     dashboard: {
@@ -41,6 +42,12 @@ export function createProductPreviewPlan(projectRoot: string): {
       },
     },
   };
+}
+
+export function requireMahProjectRoot(env: NodeJS.ProcessEnv): string {
+  const value = env.CORDANTRY_MAH_PROJECT_ROOT?.trim();
+  if (!value) throw new Error("Set CORDANTRY_MAH_PROJECT_ROOT before running pnpm preview:product.");
+  return value;
 }
 
 function launch(command: CommandPlan): ChildProcess {
@@ -66,7 +73,7 @@ async function waitForApi(url: string, timeoutMs: number): Promise<void> {
 
 async function main(): Promise<void> {
   const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const plan = createProductPreviewPlan(projectRoot);
+  const plan = createProductPreviewPlan(projectRoot, requireMahProjectRoot(process.env));
   const runtime = launch(plan.runtime);
   let dashboard: ChildProcess | undefined;
 

@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import App from "./App";
-import type { ApiClient, CompanyCreationReceipt, CompanyStateResponse } from "./api/client";
+import { CompanyProblemError, type ApiClient, type CompanyCreationReceipt, type CompanyProblem, type CompanyStateResponse } from "./api/client";
 
 it("creates a company from Founder Vision without asking for an Agent or execution mode", async () => {
   const state = companyState();
@@ -20,6 +20,64 @@ it("creates a company from Founder Vision without asking for an Agent or executi
   expect(client.createCompany).toHaveBeenCalledWith(expect.objectContaining({ companyName: "Creator Studio", founderVision: "Help creators crop video faster." }));
   expect(screen.queryByText(/Codex|Claude|execution mode/i)).not.toBeInTheDocument();
   expect(await screen.findByRole("heading", { name: "Creator Studio" })).toBeInTheDocument();
+});
+
+it("reuses one onboarding idempotency key after a failed request and remount", async () => {
+  const state = companyState();
+  const client = mockClient(state);
+  vi.mocked(client.createCompany).mockRejectedValue(new Error("Network unavailable"));
+  const user = userEvent.setup();
+  const firstRender = render(<App apiClient={client} />);
+
+  await user.click(await screen.findByRole("button", { name: "Create directly" }));
+  await user.type(await screen.findByLabelText("Company name"), "Creator Studio");
+  await user.type(await screen.findByLabelText("Founder vision"), "Help creators crop video faster.");
+  await user.click(screen.getByRole("button", { name: "Create Company" }));
+  await screen.findByRole("alert");
+  const firstKey = vi.mocked(client.createCompany).mock.calls[0]?.[0].creationIdempotencyKey;
+
+  firstRender.unmount();
+  render(<App apiClient={client} />);
+  await user.click(await screen.findByRole("button", { name: "Create Company" }));
+
+  expect(client.createCompany).toHaveBeenCalledTimes(2);
+  const secondKey = vi.mocked(client.createCompany).mock.calls[1]?.[0].creationIdempotencyKey;
+  expect(firstKey).toMatch(/[0-9a-f-]{36}/);
+  expect(secondKey).toBe(firstKey);
+});
+
+it("opens the saved Company recovery view when creation returns a Company Problem", async () => {
+  const problem: CompanyProblem = { schemaVersion: 1, kind: "company_problem", category: "installation_required", message: "Cordantry needs MAH.", availableActions: [{ kind: "recheck" }] };
+  const base = companyState();
+  const failed = { ...base, company: { ...base.company, status: "creation_failed" as const }, problem };
+  const client = mockClient(failed);
+  vi.mocked(client.createCompany).mockRejectedValue(new CompanyProblemError(problem, failed.company));
+  const user = userEvent.setup();
+  render(<App apiClient={client} />);
+
+  await user.click(await screen.findByRole("button", { name: "Create directly" }));
+  await user.type(await screen.findByLabelText("Company name"), "Creator Studio");
+  await user.type(await screen.findByLabelText("Founder vision"), "Help creators crop video faster.");
+  await user.click(screen.getByRole("button", { name: "Create Company" }));
+
+  expect(await screen.findByRole("heading", { name: "MAH is required" })).toBeInTheDocument();
+  expect(client.getCompanyState).toHaveBeenCalledWith(failed.company.id);
+  expect(screen.queryByRole("button", { name: "Create Company" })).not.toBeInTheDocument();
+});
+
+it("discards a stale selected Company and returns to fresh onboarding", async () => {
+  const state = companyState();
+  const client = mockClient(state);
+  localStorage.setItem("cordantry.currentCompanyId", "deleted_company");
+  vi.mocked(client.listCompanies).mockResolvedValue({ companies: [] });
+  vi.mocked(client.getCompanyState).mockRejectedValue(new Error("Company not found."));
+
+  render(<App apiClient={client} />);
+
+  expect(await screen.findByRole("button", { name: "Create directly" })).toBeInTheDocument();
+  expect(client.getCompanyState).not.toHaveBeenCalled();
+  expect(localStorage.getItem("cordantry.currentCompanyId")).toBeNull();
+  expect(screen.queryByText("Company not found.")).not.toBeInTheDocument();
 });
 
 it("opens a planned company in the three-column Workbench on the Plan tab", async () => {
@@ -72,7 +130,7 @@ it("answers the six progress questions on every Assignment card", async () => {
 function mockClient(state: CompanyStateResponse): ApiClient {
   const receipt: CompanyCreationReceipt = { schemaVersion: 1, kind: "company_creation_receipt", company: state.company, createdAt: state.company.createdAt };
   return {
-    listCompanies: vi.fn(async () => ({ companies: [] })),
+    listCompanies: vi.fn(async () => ({ companies: localStorage.getItem("cordantry.currentCompanyId") === state.company.id ? [state.company] : [] })),
     createCompany: vi.fn(async () => receipt),
     retryCompanyCreation: vi.fn(async () => receipt),
     getCompanyState: vi.fn(async () => state),

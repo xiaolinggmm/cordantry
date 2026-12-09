@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createApiClient, CompanyProblemError, type ApiClient, type CompanyProblem, type CompanyStateResponse, type CreateCompanyInput } from "./api/client";
 import { Onboarding } from "./pages/Onboarding";
 import { PlannedCompany } from "./pages/PlannedCompany";
@@ -7,6 +7,7 @@ import "./styles.css";
 
 export type AppProps = { apiClient?: ApiClient };
 const currentCompanyKey = "cordantry.currentCompanyId";
+const onboardingCreationKey = "cordantry.onboardingCreationKey";
 
 export default function App({ apiClient }: AppProps) {
   const client = useMemo(() => apiClient ?? createApiClient(), [apiClient]);
@@ -15,13 +16,17 @@ export default function App({ apiClient }: AppProps) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const creationKey = useRef(readCreationKey());
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
         const saved = localStorage.getItem(currentCompanyKey);
-        const companyId = saved || (await client.listCompanies()).companies[0]?.id;
+        const companies = (await client.listCompanies()).companies;
+        const savedCompany = saved ? companies.find((company) => company.id === saved) : undefined;
+        if (saved && !savedCompany) localStorage.removeItem(currentCompanyKey);
+        const companyId = savedCompany?.id ?? companies[0]?.id;
         if (companyId && !cancelled) await load(companyId);
       } catch (cause) {
         if (!cancelled) setError(cause instanceof Error ? cause.message : String(cause));
@@ -51,10 +56,22 @@ export default function App({ apiClient }: AppProps) {
   async function create(input: CreateCompanyInput) {
     setBusy(true); setError(null);
     try {
-      const receipt = await client.createCompany({ ...input, creationIdempotencyKey: crypto.randomUUID() });
+      const receipt = await client.createCompany({ ...input, creationIdempotencyKey: creationKey.current });
       await load(receipt.company.id);
+      clearCreationKey();
     } catch (cause) {
-      if (cause instanceof CompanyProblemError) setProblem(cause.problem);
+      if (cause instanceof CompanyProblemError) {
+        setProblem(cause.problem);
+        if (cause.company) {
+          try {
+            await load(cause.company.id);
+            clearCreationKey();
+          } catch (loadCause) {
+            setError(loadCause instanceof Error ? loadCause.message : String(loadCause));
+          }
+          return;
+        }
+      }
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally { setBusy(false); }
   }
@@ -79,4 +96,17 @@ export default function App({ apiClient }: AppProps) {
       : state ? <PlannedCompany state={state} busy={busy} problem={problem} onPause={() => void operate("pause")} onResume={() => void operate("resume")} onStop={() => void operate("stop")} onRecheck={() => void operate("retry")} />
       : <Onboarding onCreate={(input) => void create(input)} isCreating={busy} error={error} />}
   </LanguageProvider>;
+
+  function clearCreationKey() {
+    sessionStorage.removeItem(onboardingCreationKey);
+    creationKey.current = crypto.randomUUID();
+  }
+}
+
+function readCreationKey(): string {
+  const saved = sessionStorage.getItem(onboardingCreationKey)?.trim();
+  if (saved) return saved;
+  const created = crypto.randomUUID();
+  sessionStorage.setItem(onboardingCreationKey, created);
+  return created;
 }

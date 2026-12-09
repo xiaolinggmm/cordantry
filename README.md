@@ -92,8 +92,11 @@ pnpm --filter @cordantry/cli start
 For a browser preview that starts both the local runtime and the product dashboard:
 
 ```bash
-pnpm preview:product
+CORDANTRY_MAH_PROJECT_ROOT=/absolute/path/to/your/mah-project pnpm preview:product
 ```
+
+The Preview exits with setup guidance when `CORDANTRY_MAH_PROJECT_ROOT` is missing; it does not
+open a Company form backed by a runtime that cannot submit Company Planning.
 
 Start the dashboard in another terminal:
 
