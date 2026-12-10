@@ -38,15 +38,88 @@ describe("Assignment coordinator", () => {
     database.close();
   });
 
-  it("stops on a rejected MAH result instead of invoking a direct executor", async () => {
+  it("stops after MAH commits a terminal failure instead of invoking a direct executor", async () => {
+    const { database, repositories } = createTestRepositories();
+    seedOrganization(repositories);
+    repositories.createDepartmentAssignment(assignment({ status: "in_progress" }));
+    repositories.assignmentExecution.saveBinding({ assignmentId: "assignment-1", companyId: "company-1", mahTaskId: "mah-task-1", projectRoot: "/mah-project", requestDigest: "digest", state: "admitted", submitCount: 1, taskNotFoundCount: 0, reconciliationDeadline: "2026-01-01T00:00:00.000Z", detail: "running", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+    const command = vi.fn<MahCommand>(async () => ({
+      exitCode: 0,
+      stdout: JSON.stringify({
+        ok: true,
+        task: { task_id: "mah-task-1", status: "failed", last_request_id: "request-1" },
+        terminalCommit: { request_id: "request-1", decision: "committed" },
+      }),
+      stderr: "",
+    }));
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+    expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("stopped");
+    expect(command).toHaveBeenCalledTimes(1);
+    database.close();
+  });
+
+  it("does not resubmit completed work while its Result is pending readback", async () => {
+    const { database, repositories } = createTestRepositories();
+    seedOrganization(repositories);
+    repositories.createDepartmentAssignment(assignment({ status: "in_progress" }));
+    repositories.assignmentExecution.saveBinding({ assignmentId: "assignment-1", companyId: "company-1", mahTaskId: "mah-task-1", projectRoot: "/mah-project", requestDigest: "digest", state: "result_pending", submitCount: 1, taskNotFoundCount: 0, reconciliationDeadline: "2030-01-01T00:00:00.000Z", detail: "Waiting for the completed Assignment result to become readable.", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+    const command = vi.fn<MahCommand>(async () => ({ exitCode: 1, stdout: JSON.stringify({ error: { code: "task_not_found" } }), stderr: "" }));
+
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+
+    expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("in_progress");
+    expect(repositories.assignmentExecution.getBinding("assignment-1")?.state).toBe("result_pending");
+    expect(command.mock.calls.some(([args]) => args[1] === "submit")).toBe(false);
+    database.close();
+  });
+
+  it("keeps an Assignment running while MAH recovers from a rate limit", async () => {
     const { database, repositories } = createTestRepositories();
     seedOrganization(repositories);
     repositories.createDepartmentAssignment(assignment({ status: "in_progress" }));
     repositories.assignmentExecution.saveBinding({ assignmentId: "assignment-1", companyId: "company-1", mahTaskId: "mah-task-1", projectRoot: "/mah-project", requestDigest: "digest", state: "admitted", submitCount: 1, taskNotFoundCount: 0, reconciliationDeadline: "2030-01-01T00:00:00.000Z", detail: "running", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
-    const command = vi.fn<MahCommand>(async () => ({ exitCode: 0, stdout: JSON.stringify({ ok: true, task: { task_id: "mah-task-1", status: "failed" } }), stderr: "" }));
+    const result = {
+      schemaVersion: 2, kind: "assignment_result", assignmentId: "assignment-1", completionSummary: "Implemented and verified the change.",
+      deliveredOutputs: [{ label: "Working change", summary: "The requested behavior works.", artifactReferences: [] }],
+      keyOutcomes: ["The behavior was verified"], limitations: [], handoffFacts: [], recommendedFollowUp: "Continue",
+      judgment: { decision: "accepted", rationale: "Meets the outcome", satisfiedObligations: [], unsatisfiedObligations: [], evidenceReferences: [], agentId: "codex-agent", modelId: "gpt-codex" },
+    };
+    let observation = "recovering" as "recovering" | "running" | "completed";
+    const command = vi.fn<MahCommand>(async (args) => {
+      if (args[1] === "show") {
+        if (observation === "recovering") return {
+          exitCode: 0,
+          stdout: JSON.stringify({
+            ok: true,
+            task: { task_id: "mah-task-1", status: "failed", active_request_id: "request-1", last_request_id: "request-1" },
+            terminalCommit: { request_id: "request-1", decision: "unreadable" },
+          }),
+          stderr: "",
+        };
+        return {
+          exitCode: 0,
+          stdout: JSON.stringify({
+            ok: true,
+            task: { task_id: "mah-task-1", status: observation, active_request_id: observation === "completed" ? null : "request-1", last_request_id: "request-1" },
+          }),
+          stderr: "",
+        };
+      }
+      return { exitCode: 0, stdout: JSON.stringify({ content: JSON.stringify(result) }), stderr: "" };
+    });
+
     await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
-    expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("stopped");
-    expect(command).toHaveBeenCalledTimes(1);
+    expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("in_progress");
+    expect(repositories.assignmentExecution.getBinding("assignment-1")?.detail).toMatch(/recover/i);
+
+    observation = "running";
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+    expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("in_progress");
+
+    observation = "completed";
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+    expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("completed");
     database.close();
   });
 
@@ -54,7 +127,7 @@ describe("Assignment coordinator", () => {
     const { database, repositories } = createTestRepositories();
     seedOrganization(repositories);
     repositories.createDepartmentAssignment(assignment({ status: "in_progress" }));
-    repositories.assignmentExecution.saveBinding({ assignmentId: "assignment-1", companyId: "company-1", mahTaskId: "mah-task-1", projectRoot: "/mah-project", requestDigest: "digest", state: "admitted", submitCount: 1, taskNotFoundCount: 0, reconciliationDeadline: "2030-01-01T00:00:00.000Z", detail: "running", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
+    repositories.assignmentExecution.saveBinding({ assignmentId: "assignment-1", companyId: "company-1", mahTaskId: "mah-task-1", projectRoot: "/mah-project", requestDigest: "digest", state: "admitted", submitCount: 1, taskNotFoundCount: 0, reconciliationDeadline: "2026-01-01T00:00:00.000Z", detail: "running", createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-01T00:00:00.000Z" });
     let readable = false;
     const result = {
       schemaVersion: 2, kind: "assignment_result", assignmentId: "assignment-1", completionSummary: "Implemented and verified the change.",
@@ -69,12 +142,13 @@ describe("Assignment coordinator", () => {
         : { exitCode: 0, stdout: JSON.stringify({ content: null }), stderr: "" };
     });
 
-    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+    const now = () => new Date("2026-12-10T08:00:00.000Z");
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command, now });
     expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("in_progress");
     expect(repositories.assignmentExecution.getBinding("assignment-1")?.detail).toMatch(/become readable/);
 
     readable = true;
-    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command });
+    await runAssignmentCoordinatorOnce({ repositories, cordantryProjectRoot: "/project", mahProjectRoot: "/mah-project", command, now });
     expect(repositories.listDepartmentAssignments("company-1")[0].status).toBe("completed");
     database.close();
   });

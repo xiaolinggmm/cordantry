@@ -121,6 +121,10 @@ async function observeAdmittedAssignment(
     return;
   }
   const observation = await observe(input.command, binding);
+  if (binding.state === "result_pending" && observation.kind !== "available") {
+    await settleObservation(input, assignment, binding, { kind: "available", status: "completed" }, now);
+    return;
+  }
   if (observation.kind === "missing") {
     if (binding.state === "admitted") return;
     const missing = {
@@ -157,16 +161,25 @@ async function settleObservation(
   now: () => Date,
 ): Promise<void> {
   if (observation.kind !== "available") return;
-  if (["failed", "cancelled", "yielded"].includes(observation.status)) {
+  if (isCommittedTerminalFailure(observation)) {
     input.repositories.transaction(() => {
       input.repositories.assignmentExecution.saveBinding({ ...binding, state: "failed", detail: `MAH work ended with ${observation.status}.`, updatedAt: now().toISOString() });
       input.repositories.updateDepartmentAssignment(assignment.id, { status: "stopped", stage: assignment.stage });
     });
     return;
   }
+  if (["failed", "cancelled", "yielded"].includes(observation.status)) {
+    const detail = observation.status === "yielded"
+      ? "MAH handed off Assignment work and is continuing it."
+      : "MAH is recovering Assignment work.";
+    if (binding.state !== "admitted" || binding.detail !== detail) {
+      input.repositories.assignmentExecution.saveBinding({ ...binding, state: "admitted", detail, updatedAt: now().toISOString() });
+    }
+    return;
+  }
   if (observation.status !== "completed") {
     const observedAt = now();
-    if (binding.state !== "admitted") {
+    if (binding.state !== "admitted" || binding.detail !== "Assignment work is in progress.") {
       input.repositories.assignmentExecution.saveBinding({
         ...binding,
         state: "admitted",
@@ -183,10 +196,18 @@ async function settleObservation(
   try { context = JSON.parse(response.stdout) as { content?: string | null }; } catch { /* handled below */ }
   if (response.exitCode !== 0 || typeof context?.content !== "string") {
     const observedAt = now();
-    if (observedAt.getTime() >= new Date(binding.reconciliationDeadline).getTime()) {
+    if (binding.state !== "result_pending") {
+      input.repositories.assignmentExecution.saveBinding({
+        ...binding,
+        state: "result_pending",
+        detail: "Waiting for the completed Assignment result to become readable.",
+        reconciliationDeadline: new Date(observedAt.getTime() + (input.reconciliationTimeoutMs ?? 10 * 60_000)).toISOString(),
+        updatedAt: observedAt.toISOString(),
+      });
+    } else if (observedAt.getTime() >= new Date(binding.reconciliationDeadline).getTime()) {
       stopAssignment(input.repositories, assignment, binding, "Assignment result is missing or unreadable.", observedAt, "acceptance");
     } else {
-      input.repositories.assignmentExecution.saveBinding({ ...binding, state: "admitted", detail: "Waiting for the completed Assignment result to become readable.", updatedAt: observedAt.toISOString() });
+      input.repositories.assignmentExecution.saveBinding({ ...binding, detail: "Waiting for the completed Assignment result to become readable.", updatedAt: observedAt.toISOString() });
     }
     return;
   }
@@ -207,10 +228,18 @@ async function settleObservation(
     try { evidenceBody = JSON.parse(evidence.stdout) as { content?: string | null }; } catch { /* handled below */ }
     if (evidence.exitCode !== 0 || typeof evidenceBody?.content !== "string") {
       const observedAt = now();
-      if (observedAt.getTime() >= new Date(binding.reconciliationDeadline).getTime()) {
+      if (binding.state !== "result_pending") {
+        input.repositories.assignmentExecution.saveBinding({
+          ...binding,
+          state: "result_pending",
+          detail: "Waiting for completed Assignment evidence to become readable.",
+          reconciliationDeadline: new Date(observedAt.getTime() + (input.reconciliationTimeoutMs ?? 10 * 60_000)).toISOString(),
+          updatedAt: observedAt.toISOString(),
+        });
+      } else if (observedAt.getTime() >= new Date(binding.reconciliationDeadline).getTime()) {
         stopAssignment(input.repositories, assignment, binding, "Assignment evidence is missing or unreadable.", observedAt, "acceptance");
       } else {
-        input.repositories.assignmentExecution.saveBinding({ ...binding, state: "admitted", detail: "Waiting for completed Assignment evidence to become readable.", updatedAt: observedAt.toISOString() });
+        input.repositories.assignmentExecution.saveBinding({ ...binding, detail: "Waiting for completed Assignment evidence to become readable.", updatedAt: observedAt.toISOString() });
       }
       return;
     }
@@ -267,12 +296,41 @@ function upstreamResults(repositories: Repositories, assignment: DepartmentAssig
   return assignment.dependsOnAssignmentIds.map((id) => repositories.assignmentExecution.getResult(id)?.result).filter(Boolean);
 }
 
-async function observe(command: MahCommand, binding: AssignmentExecutionBinding): Promise<{ kind: "missing" } | { kind: "unknown" } | { kind: "available"; status: string }> {
+type AvailableTaskObservation = {
+  kind: "available";
+  status: string;
+  activeRequestId?: string | null;
+  lastRequestId?: string;
+  terminalCommit?: { requestId?: string; decision?: string };
+};
+
+function isCommittedTerminalFailure(observation: AvailableTaskObservation): boolean {
+  return ["failed", "cancelled"].includes(observation.status)
+    && observation.activeRequestId == null
+    && typeof observation.lastRequestId === "string"
+    && observation.terminalCommit?.requestId === observation.lastRequestId
+    && observation.terminalCommit.decision === "committed";
+}
+
+async function observe(command: MahCommand, binding: AssignmentExecutionBinding): Promise<{ kind: "missing" } | { kind: "unknown" } | AvailableTaskObservation> {
   const response = await command(["task", "show", binding.mahTaskId, "--cwd", binding.projectRoot, "--format", "json"]);
-  let body: { ok?: boolean; task?: { task_id?: string; status?: string }; error?: { code?: string } } | null = null;
+  let body: {
+    ok?: boolean;
+    task?: { task_id?: string; status?: string; active_request_id?: string | null; last_request_id?: string };
+    terminalCommit?: { request_id?: string; decision?: string };
+    error?: { code?: string };
+  } | null = null;
   try { body = JSON.parse(response.stdout); } catch { /* classified below */ }
   if (response.exitCode !== 0 && body?.error?.code === "task_not_found") return { kind: "missing" };
-  if (response.exitCode === 0 && body?.ok === true && body.task?.task_id === binding.mahTaskId && typeof body.task.status === "string") return { kind: "available", status: body.task.status };
+  if (response.exitCode === 0 && body?.ok === true && body.task?.task_id === binding.mahTaskId && typeof body.task.status === "string") {
+    return {
+      kind: "available",
+      status: body.task.status,
+      activeRequestId: body.task.active_request_id,
+      lastRequestId: body.task.last_request_id,
+      terminalCommit: body.terminalCommit ? { requestId: body.terminalCommit.request_id, decision: body.terminalCommit.decision } : undefined,
+    };
+  }
   return { kind: "unknown" };
 }
 

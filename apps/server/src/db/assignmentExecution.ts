@@ -7,7 +7,7 @@ export type AssignmentExecutionBinding = {
   mahTaskId: string;
   projectRoot: string;
   requestDigest: string;
-  state: "prepared" | "submitting" | "submitted" | "unknown" | "admitted" | "completed" | "failed";
+  state: "prepared" | "submitting" | "submitted" | "unknown" | "admitted" | "result_pending" | "completed" | "failed";
   submitCount: number;
   taskNotFoundCount: number;
   reconciliationDeadline: string;
