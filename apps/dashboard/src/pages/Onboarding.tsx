@@ -10,6 +10,10 @@ import { useLanguage } from "../ui/language";
 import "./onboarding.css";
 
 const draftKey = "cordantry.onboardingDraft";
+const exampleCompanyName = "ProposalPilot";
+const exampleVision = `为通过邮件或聊天工具接收零散客户需求的自由品牌设计师，创建一个本地 Web 产品。设计师粘贴客户需求后，产品应生成一份可编辑的中文项目提案，至少包含项目目标、工作范围、交付物、时间表、两档报价、付款节点以及不包含事项。请判断这一人群最值得解决的提案问题，研究现有替代方案和定价，定义最小可用产品，完成可运行原型和用于测试需求的 Landing Page。使用至少三份不同类型的模拟客户需求验证核心流程，并提交产品完成情况、市场证据、定价建议、已知风险和下一步验证计划。
+
+未经我确认，不要公开发布、联系真实用户、购买服务或产生费用。当公开资料不足以判断用户是否愿意付费时，请把是否启动真实用户访谈作为 Founder 决策提交给我，不要声称已经完成市场验证。`;
 
 function readDraft(): { companyName: string; vision: string; form: boolean } {
   try {
@@ -50,6 +54,7 @@ export function Onboarding({
   const [reduced, setReduced] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
   const duration = scene === 2 ? 10 : 12;
   const finished = reduced || elapsed >= duration;
+  const exampleActive = companyName === exampleCompanyName && vision === exampleVision;
 
   useEffect(() => {
     const query = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -122,11 +127,30 @@ export function Onboarding({
                 <fieldset disabled={isCreating} className="contents">
                   <div>
                     <Label htmlFor="company-name">{zh ? "公司名称" : "Company name"}</Label>
-                    <Input id="company-name" className="placeholder:!text-gray-400" autoComplete="organization" value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder={zh ? "例如：创作者工作室" : "For example: Creator Studio"} />
+                    <Input id="company-name" className="placeholder:!text-gray-400" autoComplete="organization" value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder={zh ? "例如：ProposalPilot" : "For example: ProposalPilot"} />
                   </div>
                   <div>
-                    <Label htmlFor="founder-vision">{zh ? "创始人愿景" : "Founder vision"}</Label>
-                    <textarea id="founder-vision" className="story-vision placeholder:!text-gray-400" value={vision} onChange={(event) => setVision(event.target.value)} placeholder={zh ? "例如：帮助独立内容创作者更快完成视频画面裁剪，并验证他们是否愿意付费。" : "For example: Help independent creators crop videos faster and learn whether they will pay."} />
+                    <div className="story-field-heading">
+                      <Label htmlFor="founder-vision">{zh ? "创始人愿景" : "Founder vision"}</Label>
+                      {exampleActive && <span className="story-example-badge">{zh ? "案例模板" : "Example template"}</span>}
+                    </div>
+                    <textarea id="founder-vision" className="story-vision placeholder:!text-gray-400" value={vision} onChange={(event) => setVision(event.target.value)} placeholder={zh ? "例如：把零散客户需求转成清晰、可编辑的项目提案。" : "For example: Turn scattered client briefs into clear, editable project proposals."} />
+                  </div>
+                  <div className="story-example">
+                    <div>
+                      <span className="story-example-kicker">{zh ? "试用一个案例" : "Try an example"}</span>
+                      <strong>{exampleCompanyName}</strong>
+                      <p>{zh ? "把零散客户需求转成完整、含报价的专业项目提案。" : "Turn scattered client briefs into polished, priced project proposals."}</p>
+                    </div>
+                    {exampleActive ? (
+                      <Button type="button" variant="ghost" size="sm" onClick={() => { setCompanyName(""); setVision(""); }}>
+                        {zh ? "清空案例" : "Clear example"}
+                      </Button>
+                    ) : (
+                      <Button type="button" variant="outline" size="sm" onClick={() => { setCompanyName(exampleCompanyName); setVision(exampleVision); }}>
+                        {zh ? "使用此案例" : "Use this example"}<ArrowRight aria-hidden="true" />
+                      </Button>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground">{zh ? "Cordantry 将愿景交给 MAH；MAH 负责建立任务、选择执行 Agent、管理工作区并回传结果。" : "Cordantry hands the vision to MAH. MAH creates tasks, selects execution Agents, manages workspaces and returns results."}</p>
                   {error && <div className="story-note" role="alert">{error}</div>}

@@ -326,6 +326,50 @@
   display: block;
   margin-bottom: 10px;
 }
+.story-field-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.story-example-badge,
+.story-example-kicker {
+  color: hsl(var(--muted-foreground));
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.story-example-badge {
+  padding: 3px 8px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.story-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 18px;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--r-reading);
+  background: hsl(var(--background));
+}
+.story-example > div {
+  display: grid;
+  gap: 4px;
+}
+.story-example strong {
+  font-size: 14px;
+}
+.story-example p {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  line-height: 1.5;
+}
+.story-example button {
+  flex-shrink: 0;
+}
 .story-form .story-note {
   font-size: 13px;
   background: hsl(var(--background));
@@ -384,6 +428,10 @@
   }
   .story-form-actions {
     flex-wrap: wrap;
+  }
+  .story-example {
+    align-items: flex-start;
+    flex-direction: column;
   }
   .story-description {
     min-height: 60px;
