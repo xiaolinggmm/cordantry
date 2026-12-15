@@ -1,133 +1,106 @@
+<div align="center">
+
 # Cordantry
 
-Cordantry is an open-source company operations interface backed by MAH.
+**Give your AI team a goal. See who owns each step, what’s blocked, and what needs your decision.**
 
-You give Cordantry a Founder Vision. Cordantry asks MAH to produce a company plan, projects that plan as departments and assignments, and submits ready work back to MAH. MAH selects and runs Codex, Claude Code, or another available Agent. Cordantry checks business results and asks for your decision when human judgment is required.
+[**Download MAH (required)**](https://mah.bot/download) · [Get started](#get-started) · [Try ProposalPilot](#try-proposalpilot) · [Explore the workbench](#explore-the-workbench) · [Contribute](#contribute)
 
-Cordantry runs on your computer. It works inside a project that you select.
+</div>
 
-- [Website](https://xiaolinggmm.github.io/cordantry-site/)
-- [Desktop app](https://github.com/xiaolinggmm/cordantry/releases/latest)
-- [Source code](https://github.com/xiaolinggmm/cordantry)
+Cordantry is a local workbench for founders. Describe what you want to build and how you’ll judge the result. MAH prepares a plan. Cordantry checks it, organizes the work by department, and tracks each assignment from prerequisites to results.
 
-![Cordantry CEO Office with company progress and founder actions](docs/assets/readme/workbench-overview.png)
+**Cordantry requires [MAH](https://mah.bot/download) for planning and execution.** MAH selects the agents, manages their workspaces, and runs the tasks. You set the goal and review the work in Cordantry.
 
-## How It Works
+## Features
 
-1. State the Founder Vision.
-2. Cordantry submits Company Planning to MAH.
-3. A MAH-selected Agent produces the company plan.
-4. Cordantry validates the plan and shows its departments and assignments.
-5. Cordantry submits ready assignments to MAH.
-6. MAH-selected Agents submit results and evidence.
-7. Cordantry checks the results and dependencies.
-8. You review important decisions and outcomes.
+- **Plan around a concrete outcome.** Each assignment belongs to a department and a company goal. See what it should produce before work starts.
+- **Follow work across departments.** Independent assignments can run in parallel. When one has to wait, see which earlier result it needs and what it will unlock.
+- **Find decisions that need you.** Open an item in **Needs You** to see the assignment in its department and understand the next step.
+- **Review the results.** Compare expected outputs with what the team delivered. Expand a result to read its key findings and limitations.
 
-Cordantry stores the plan, work, evidence, and review history. You can add direction, pause the company, or stop it at any time.
+## Get started
 
-![A department task with its submitted files, checks, and review controls](docs/assets/readme/task-execution-and-evidence.png)
+Run Cordantry in your browser from a local checkout. MAH handles the work in the project you choose.
 
-Cordantry returns strategic choices to you. It shows the available options, tradeoffs, and affected work.
+### 1. Set up MAH
 
-![A founder decision with two pricing options and a recommendation](docs/assets/readme/founder-decision.png)
+[Download and install MAH](https://mah.bot/download). Complete setup, connect at least one supported agent such as Codex or Claude Code, and create or open a project in MAH. Keep the absolute path to that project’s root folder handy.
 
-## Install the Desktop App
+Make sure the `mah` command is available in your terminal. Choose a project where you’re comfortable letting agents change files.
 
-Use the desktop app for normal use.
+### 2. Start Cordantry
 
-1. Download the [latest release](https://github.com/xiaolinggmm/cordantry/releases/latest).
-2. Install and set up MAH.
-3. Make at least one MAH-supported Agent available on the machine.
-4. Start Cordantry.
-5. Select the local project that Cordantry may use.
+You’ll need Git, Node.js 24 or later, and pnpm 11. The repository pins pnpm 11.9.0.
 
-The desktop app includes the runtime and dashboard. It does not include Claude Code or Codex.
-
-## Configure a Company
-
-The setup form asks only for the Founder Vision.
-
-State the result that you want. Include the target user, the required outcome, and important limits.
-
-Example:
-
-> Build a local web tool for freelance designers. The tool must turn a project brief into a client proposal. Deliver a working prototype and a validation report. Do not publish the tool or use paid services without my approval.
-
-Company creation does not ask for an execution mode, Agent, CLI path, or project path. Set `CORDANTRY_MAH_PROJECT_ROOT` in the application runtime. Cordantry never falls back to direct Codex or Claude Code execution when MAH is unavailable.
-
-## Run From Source
-
-Requirements:
-
-- Node.js 24 or newer
-- pnpm 11 or newer
-- Git
-- MAH, with at least one supported Agent ready for real runs
-
-Install the project:
-
-```bash
+```sh
 git clone https://github.com/xiaolinggmm/cordantry.git
 cd cordantry
 pnpm install
 ```
 
-Run the checks:
+Replace the example path with the project folder you opened in MAH. Run this from the Cordantry checkout in a macOS or Linux terminal.
 
-```bash
+```sh
+CORDANTRY_MAH_PROJECT_ROOT="/absolute/path/to/your/mah-project" pnpm preview:product
+```
+
+Keep the terminal open. The command starts the local API on port `8787` and opens the [dashboard](http://127.0.0.1:5173/). If the project path is missing, the command exits before opening the dashboard.
+
+### 3. Create your first company
+
+Watch the four-part demo or choose **Create directly**. The demo uses fictional data and runs no tasks. Enter a **Company name** and **Founder vision**, or start with the example below.
+
+**Create Company starts real work through MAH.** Check the project and your instructions first. Once Cordantry validates the plan, it can submit ready assignments automatically.
+
+## Try ProposalPilot
+
+Select **Use this example** to fill in both fields. The built-in brief is in Chinese and you can edit it before submitting. Here’s a shorter English version you can paste into **Founder vision**.
+
+> Build ProposalPilot for freelance brand designers who receive scattered client notes. Turn those notes into an editable Chinese proposal with scope, deliverables, a timeline, two pricing options, payment milestones, and exclusions.
+>
+> Compare existing tools and prices. Build a local prototype and a landing page, then test the prototype with three different mock briefs. Report what worked, what failed, and what we still need to learn about willingness to pay.
+>
+> Ask me before publishing, contacting real customers, or spending money.
+
+When the plan appears, look for the assignment that tests the prototype. Open it to see what it’s waiting for. Once the results arrive, check whether the three briefs produced usable proposals and which pricing assumptions still need customer interviews.
+
+## Explore the workbench
+
+| Where to go | What to look for |
+| --- | --- |
+| **CEO Office → Plan** | Company goals, departments, and their assignments |
+| **CEO Office → Timeline** | The latest state of each assignment and a shortcut to its department |
+| **Departments** | Each assignment’s place in the plan, current state, purpose, outputs, impact, and next step |
+| **Needs You** | Work that requires your attention |
+| **CEO Office → Outcomes** or **Deliverables** | Completed results across departments, including limitations |
+| **Company Status** | Pause new assignments or resume work while keeping existing results |
+| **Settings** | Switch between English and Chinese or stop the company |
+
+### If planning stalls
+
+Cordantry saves your vision. If prompted, finish installing or configuring MAH and select **Recheck**. For a temporary interruption, use **Try Again**. If the plan failed validation, **Start New Attempt** requests a fresh plan for the same company.
+
+## Local data and privacy
+
+**Upgrading from an earlier version?** Close the old runtime and back up the entire project, including the hidden `.cordantry` folder. Keep the original untouched. Start with a fresh checkout and a separate MAH project. Older company records may be cleared on first startup. There is no automatic import. To roll back, use your previous version with the untouched copy.
+
+The source preview stores company state in `.cordantry/state.sqlite` under the Cordantry checkout. The folder you set with `CORDANTRY_MAH_PROJECT_ROOT` is the project MAH uses for work. Back up existing state and commit important project changes before experimenting.
+
+The dashboard runs locally. MAH and the agents you configure may send task content to external services. Use sample data for your first run and keep credentials out of your vision.
+
+## Contribute
+
+Start with the [architecture](docs/architecture.md), [project glossary](GLOSSARY.md), and [MAH integration design](docs/mah-owned-company-operations.md). For separate API and dashboard commands or browser tests, see the [developer guide](docs/quickstart.md).
+
+Run the checks from the repository root before opening a pull request.
+
+```sh
 pnpm test
 pnpm typecheck
 pnpm build
 ```
 
-Start Cordantry for a local project:
-
-```bash
-INIT_CWD=/absolute/path/to/your/project \
-CORDANTRY_MAH_PROJECT_ROOT=/absolute/path/to/your/mah-project \
-CORDANTRY_PORT=8787 \
-pnpm --filter @cordantry/cli start
-```
-
-For a browser preview that starts both the local runtime and the product dashboard:
-
-```bash
-CORDANTRY_MAH_PROJECT_ROOT=/absolute/path/to/your/mah-project pnpm preview:product
-```
-
-The Preview exits with setup guidance when `CORDANTRY_MAH_PROJECT_ROOT` is missing; it does not
-open a Company form backed by a runtime that cannot submit Company Planning.
-
-Start the dashboard in another terminal:
-
-```bash
-VITE_CORDANTRY_API_URL=http://127.0.0.1:8787 \
-pnpm --filter @cordantry/dashboard dev
-```
-
-Open the URL that Vite prints. The default URL is `http://127.0.0.1:5173/`.
-
-## Local Data
-
-Cordantry writes state and work files inside the selected project:
-
-```text
-.cordantry/
-  state.sqlite
-  mah-company-planning/
-  mah-assignments/
-```
-
-Use version control before you start a company. Do not select a project unless you accept local file changes in that project.
-
-## Documentation
-
-- [Quick start](docs/quickstart.md)
-- [Architecture](docs/architecture.md)
-- [Desktop installation](docs/desktop-distribution.md)
-- [MAH-owned company operations](docs/mah-owned-company-operations.md)
-- [Project terms](GLOSSARY.md)
-
 ## License
 
-Cordantry uses the [MIT License](LICENSE). It is made by [MAH](https://mah.bot/).
+[MIT](LICENSE)

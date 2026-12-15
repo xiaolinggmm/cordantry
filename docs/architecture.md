@@ -34,11 +34,9 @@ fallback execution plane in Cordantry.
 ## Packages
 
 - `@cordantry/core`: Company, Objective, Department, Assignment types and Zod boundary schemas.
-- `@cordantry/server`: fresh SQLite persistence, MAH CLI boundary, Workflow Coordinator, REST, SSE,
-  and static Dashboard serving.
+- `@cordantry/server`: fresh SQLite persistence, MAH CLI boundary, Workflow Coordinator, REST and SSE.
 - `@cordantry/cli`: local runtime entrypoint and coordinator loop.
 - `@cordantry/dashboard`: Founder Vision onboarding and Company Plan/Assignment status projection.
-- `@cordantry/desktop`: Electron shell that starts the same in-process MAH-only runtime.
 
 ## Persistence
 
@@ -146,5 +144,4 @@ The fresh-schema and no-fallback contracts are pinned by automated tests.
 ## Known limits
 
 - `node:sqlite` is experimental on Node 24.
-- Public macOS releases need signing and notarization.
 - Product Direction delivery and the broader Founder Inbox remain future slices.

@@ -1,8 +1,6 @@
 # Quickstart
 
-This guide is for running Cordantry from a source checkout. For normal use, download a desktop
-installer from GitHub Releases and follow [Desktop distribution](desktop-distribution.md); release
-users do not need Node.js or pnpm.
+[Get started](../README.md#get-started) with the browser dashboard. This guide covers development and testing.
 
 ## Requirements
 
@@ -51,8 +49,7 @@ CORDANTRY_MAH_PROJECT_ROOT=/absolute/path/to/your/mah-project pnpm preview:produ
 ```
 
 The command serves the API at `http://127.0.0.1:8787`, proxies dashboard API requests to it,
-and opens the product dashboard at `http://127.0.0.1:5173/`. It does not launch the desktop app
-or the public landing page. It exits before opening either service when
+and opens the product dashboard at `http://127.0.0.1:5173/`. It exits before opening either service when
 `CORDANTRY_MAH_PROJECT_ROOT` is missing, so the Preview cannot accept a Company that it is unable
 to plan.
 
@@ -72,12 +69,12 @@ http://127.0.0.1:5173/?apiUrl=http%3A%2F%2F127.0.0.1%3A8787
 
 1. Start the local runtime.
 2. Open the dashboard.
-3. Enter the Founder Vision.
+3. Select **Create directly** and enter the company name and founder vision.
 4. Select Create Company.
 5. Wait while Cordantry shows the six company planning steps.
 6. Inspect objectives, Departments, Assignments and dependencies when the Company becomes active.
 7. Use Company Status to review progress, results and available actions.
-8. Use Pause Company to stop new Assignment submission. Use Stop Company only when the Company must end.
+8. Use Pause Company to stop new Assignment submission. To end the company, use Stop Company in Settings.
 
 `CORDANTRY_MAH_PROJECT_ROOT` supplies the MAH project. The company form does not ask for a project path, CLI path, slot or Agent. If MAH is not installed, select Download MAH. It opens `https://mah.bot/download` by default. Install MAH, return to Cordantry and select Recheck. Cordantry continues the same Company creation.
 

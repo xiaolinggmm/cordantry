@@ -3,13 +3,11 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { createRepositories, StoredCompanyProblem } from "../db/repositories";
 import { EventStream } from "../events/sse";
 import { projectAssignmentProgress } from "../runtime/assignmentProgress";
-import { serveDashboardFile } from "./staticDashboard";
 
 export type CompanyPlanProvider = (input: { companyId: string; companyName: string; founderVision: string; projectRoot: string }) => Promise<unknown>;
 export type CoordinatorWakeReason = "dependency_cascade_queued" | "company_resumed";
 
 export type ApiServerOptions = {
-  dashboardRoot?: string;
   companyPlanProvider?: CompanyPlanProvider;
   projectRoot: string;
   repositories: ReturnType<typeof createRepositories>;
@@ -106,7 +104,6 @@ async function routeRequest(request: IncomingMessage, response: ServerResponse, 
     return;
   }
 
-  if (method === "GET" && options.dashboardRoot && await serveDashboardFile(response, options.dashboardRoot, url.pathname)) return;
   sendJson(response, 404, { error: "Not found" });
 }
 

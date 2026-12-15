@@ -15,7 +15,6 @@ import {
 } from "@cordantry/server";
 
 export type StartCordantryOptions = {
-  dashboardRoot?: string;
   projectRoot: string;
   host?: string;
   port?: number;
@@ -53,7 +52,6 @@ export async function startCordantry(options: StartCordantryOptions): Promise<St
 
   let coordinator: ReturnType<typeof startAssignmentCoordinatorLoop> | undefined;
   const apiServer = createApiServer({
-    dashboardRoot: options.dashboardRoot,
     projectRoot: options.projectRoot,
     repositories,
     ...(companyPlanProvider ? { companyPlanProvider } : {}),

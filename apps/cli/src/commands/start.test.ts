@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -139,41 +139,6 @@ describe("startCordantry", () => {
       expect(state.company.status).toBe("active");
       expect(calls.filter((args) => args[0] === "task" && args[1] === "submit")).toHaveLength(1);
       expect(calls.some((args) => args.includes("--personal-os-slot"))).toBe(false);
-    } finally {
-      await started.close();
-    }
-  });
-
-  it("serves a production dashboard and keeps API routes on the same origin", async () => {
-    const projectRoot = createTempProjectRoot();
-    const dashboardRoot = join(projectRoot, "dashboard");
-    mkdirSync(join(dashboardRoot, "assets"), { recursive: true });
-    writeFileSync(join(dashboardRoot, "index.html"), "<main>Cordantry Desktop</main>");
-    writeFileSync(join(dashboardRoot, "assets", "app.js"), "console.log('desktop');");
-    const started = await startCordantry({
-      projectRoot,
-      dashboardRoot,
-      coordinatorIntervalMs: 60_000,
-      log: () => undefined,
-    });
-
-    try {
-      const home = await fetch(started.url);
-      expect(home.status).toBe(200);
-      expect(home.headers.get("content-type")).toContain("text/html");
-      expect(await home.text()).toContain("Cordantry Desktop");
-
-      const asset = await fetch(`${started.url}/assets/app.js`);
-      expect(asset.status).toBe(200);
-      expect(asset.headers.get("content-type")).toContain("text/javascript");
-      expect(await asset.text()).toContain("desktop");
-
-      const spaRoute = await fetch(`${started.url}/company/example`);
-      expect(spaRoute.status).toBe(200);
-      expect(await spaRoute.text()).toContain("Cordantry Desktop");
-
-      const legacyAgentsApi = await fetch(`${started.url}/api/agents`);
-      expect(legacyAgentsApi.status).toBe(404);
     } finally {
       await started.close();
     }
