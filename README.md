@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./docs/assets/readme/ascent-light.png" alt="Cordantry" width="96" height="96" />
+
 # Cordantry
 
 **Give your AI team a goal. See who owns each step, what’s blocked, and what needs your decision.**
