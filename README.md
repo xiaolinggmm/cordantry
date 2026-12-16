@@ -8,9 +8,7 @@
 
 [**Download MAH (required)**](https://mah.bot/download) · [Get started](#get-started) · [Try ProposalPilot](#try-proposalpilot) · [Explore the workbench](#explore-the-workbench) · [Contribute](#contribute)
 
-[![Cordantry demo showing how MAH delegates research, surfaces a decision, and verifies delivery](./docs/assets/readme/trio-preview.webp)](https://github.com/xiaolinggmm/cordantry/raw/refs/heads/main/docs/assets/readme/trio-preview.mp4)
-
-[Download the silent demo (MP4, 40 seconds, 720p)](https://github.com/xiaolinggmm/cordantry/raw/refs/heads/main/docs/assets/readme/trio-preview.mp4)
+![Cordantry demo showing how MAH delegates research, surfaces a decision, and verifies delivery](./docs/assets/readme/cordantry-demo.webp)
 
 </div>
 
