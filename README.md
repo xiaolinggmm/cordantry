@@ -8,6 +8,10 @@
 
 [**Download MAH (required)**](https://mah.bot/download) · [Get started](#get-started) · [Try ProposalPilot](#try-proposalpilot) · [Explore the workbench](#explore-the-workbench) · [Contribute](#contribute)
 
+[![Cordantry demo showing how MAH delegates research, surfaces a decision, and verifies delivery](./docs/assets/readme/trio-preview.webp)](https://github.com/xiaolinggmm/cordantry/raw/refs/heads/main/docs/assets/readme/trio-preview.mp4)
+
+[Download the silent demo (MP4, 40 seconds, 720p)](https://github.com/xiaolinggmm/cordantry/raw/refs/heads/main/docs/assets/readme/trio-preview.mp4)
+
 </div>
 
 Cordantry is a local workbench for founders. Describe what you want to build and how you’ll judge the result. MAH prepares a plan. Cordantry checks it, organizes the work by department, and tracks each assignment from prerequisites to results.
