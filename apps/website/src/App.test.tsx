@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "./test/setup";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import App from "./App";
 
@@ -9,12 +9,10 @@ describe("Cordantry landing page", () => {
     const { container } = render(<App />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Run a company of AI agents." })).toBeVisible();
-    expect(screen.getByText("You are the founder.")).toBeVisible();
-    expect(screen.getByText("Set the direction. Cordantry plans the work; MAH Coordination runs it through your installed Agents. You get the decisions and results—not the task management.")).toBeVisible();
-    expect(screen.getAllByRole("link", { name: "Download MAH" })).toHaveLength(3);
-    for (const link of screen.getAllByRole("link", { name: "Download MAH" })) {
-      expect(link).toHaveAttribute("href", "https://mah.bot/download");
-    }
+    expect(screen.getByText(/open-source local workbench for solo founders/)).toHaveTextContent(
+      "It requires MAH to plan work, select agents and run tasks.",
+    );
+    expect(screen.getByRole("link", { name: "Get started with Cordantry" })).toHaveAttribute("href", "/getting-started/");
     expect(screen.getAllByRole("link", { name: "View on GitHub" })).not.toHaveLength(0);
     for (const link of screen.getAllByRole("link", { name: "View on GitHub" })) {
       expect(link).toHaveAttribute("href", "https://github.com/xiaolinggmm/cordantry");
@@ -50,7 +48,7 @@ describe("Cordantry landing page", () => {
   it("explains founder control as one continuous operating sequence", () => {
     render(<App />);
 
-    expect(screen.getByText("You set direction. Cordantry carries the work.")).toBeVisible();
+    expect(screen.getByText("MAH runs the tasks. Cordantry shows what needs your decision.")).toBeVisible();
     const loop = screen.getByRole("img", { name: "Founder control loop" });
     expect(within(loop).getByText("Founder")).toBeVisible();
     expect(within(loop).getByRole("img", { name: "Founder" })).toBeVisible();
@@ -69,18 +67,32 @@ describe("Cordantry landing page", () => {
     expect(loop.querySelector(".control-tracks")).not.toBeInTheDocument();
   });
 
-  it("keeps FAQ inside the navigation instead of making it a page section", () => {
-    render(<App />);
+  it("links to permanent documentation under the GitHub Pages base", () => {
+    render(<App base="/cordantry-site/" />);
+    expect(screen.getByRole("link", { name: "FAQ" })).toHaveAttribute("href", "/cordantry-site/faq/");
+    for (const link of screen.getAllByRole("link", { name: /^Get started/ })) {
+      expect(link).toHaveAttribute("href", "/cordantry-site/getting-started/");
+    }
+  });
 
-    expect(screen.queryByRole("heading", { name: "Before you start." })).not.toBeInTheDocument();
-    const faqButton = screen.getByRole("button", { name: "FAQ" });
-    expect(faqButton).toHaveAttribute("aria-expanded", "false");
+  it("publishes product facts even before a visitor expands an answer", () => {
+    const { container } = render(<App page="faq" />);
+    expect(container.querySelectorAll("details")).toHaveLength(7);
+    expect(container).toHaveTextContent("Cordantry requires MAH");
+    expect(container).toHaveTextContent("may send task content to external services");
+    expect(container).toHaveTextContent("Create Company starts real work");
+    expect(container).toHaveTextContent("MIT license");
+    expect(container).toHaveTextContent("at least one supported agent");
+  });
 
-    fireEvent.click(faqButton);
-
-    expect(faqButton).toHaveAttribute("aria-expanded", "true");
-    const panel = screen.getByRole("dialog", { name: "Frequently asked questions" });
-    expect(within(panel).getByText("Is Cordantry another AI chat app?")).toBeVisible();
+  it("guides visitors from MAH setup to the source checkout and a safe first demo", () => {
+    const { container } = render(<App page="guide" />);
+    expect(screen.getByRole("link", { name: "Download and install MAH" })).toHaveAttribute("href", "https://mah.bot/download");
+    expect(container).toHaveTextContent("git clone https://github.com/xiaolinggmm/cordantry.git");
+    expect(container).toHaveTextContent("CORDANTRY_MAH_PROJECT_ROOT=");
+    expect(container).toHaveTextContent("pnpm preview:product");
+    expect(container).toHaveTextContent("runs no tasks");
+    expect(container).toHaveTextContent("Create Company starts real work");
   });
 
   it("uses a compact visual to explain local control", () => {

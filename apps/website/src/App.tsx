@@ -8,17 +8,13 @@ import {
   Hammer,
   Lightbulb,
   LockKeyhole,
-  Menu,
-  MonitorDown,
+  BookOpen,
   Search,
   ShieldCheck,
   UserRound,
-  X,
 } from "lucide-react";
-import { useState } from "react";
-
-const githubUrl = "https://github.com/xiaolinggmm/cordantry";
-const downloadUrl = "https://mah.bot/download";
+import { Faq, GettingStarted } from "./Docs";
+import { githubUrl, pages, type Page } from "./pages";
 
 type AgentType = "codex" | "claude" | "antigravity";
 
@@ -33,9 +29,9 @@ function AgentIcon({ type }: { type: AgentType }) {
   );
 }
 
-function Logo() {
+function Logo({ base }: { base: string }) {
   return (
-    <a className="brand" href="#top" aria-label="Cordantry home">
+    <a className="brand" href={base} aria-label="Cordantry home">
       <span className="brand-mark" aria-hidden="true"><span /></span>
       <span>Cordantry</span>
     </a>
@@ -50,7 +46,7 @@ function ProductDemo() {
         <h2 id="demo-title">One direction. A company in motion.</h2>
       </div>
       <div className="operating-illustration" role="img" aria-label="Cordantry operating loop">
-        <span className="sr-only">The founder sets a direction. Cordantry coordinates Agent roles, returns strategic decisions to the founder, and delivers an outcome.</span>
+        <span className="sr-only">The founder sets a direction. MAH plans and runs the work. Cordantry shows responsibilities, decisions and results.</span>
         <svg className="flow-map" viewBox="0 0 1120 560" aria-hidden="true">
           <path className="flow-path path-to-company" d="M250 280 C330 280 330 186 420 186" />
           <path className="flow-path path-to-decision" d="M700 186 C790 186 770 280 860 280" />
@@ -96,48 +92,41 @@ function ProductDemo() {
   );
 }
 
-function App() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [faqOpen, setFaqOpen] = useState(false);
+function App({ page = "home", base = "/" }: { page?: Page; base?: string }) {
+  const guide = base + pages.guide.path;
+  const faq = base + pages.faq.path;
   return (
     <div id="top">
       <header className="site-header">
-        <Logo />
-        <nav className={menuOpen ? "site-nav open" : "site-nav"} aria-label="Main navigation">
-          <a href="#product" onClick={() => { setMenuOpen(false); setFaqOpen(false); }}>Product</a>
-          <a href="#difference" onClick={() => { setMenuOpen(false); setFaqOpen(false); }}>Why Cordantry</a>
-          <button type="button" aria-expanded={faqOpen} aria-controls="faq-panel" onClick={() => { setFaqOpen((value) => !value); setMenuOpen(false); }}>FAQ</button>
-          <a href={githubUrl} target="_blank" rel="noreferrer">GitHub</a>
+        <Logo base={base} />
+        <nav className="site-nav" aria-label="Main navigation">
+          <a href={base + "#product"}>Product</a>
+          <a href={base + "#difference"}>Why Cordantry</a>
+          <a href={faq} aria-current={page === "faq" ? "page" : undefined}>FAQ</a>
+          <a href={githubUrl}>GitHub</a>
         </nav>
-        <a className="header-cta" href={downloadUrl}>Download MAH <ArrowRight size={15} /></a>
-        <button className="menu-button" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} onClick={() => setMenuOpen((value) => !value)}>
-          {menuOpen ? <X /> : <Menu />}
-        </button>
-        {faqOpen && (
-          <div className="nav-faq" id="faq-panel" role="dialog" aria-label="Frequently asked questions">
-            <div className="nav-faq-head"><span>FAQ</span><button type="button" aria-label="Close FAQ" onClick={() => setFaqOpen(false)}><X size={18} /></button></div>
-            <div className="faq-list">
-              <details><summary>Is Cordantry another AI chat app?<span>+</span></summary><p>No. It turns a goal into coordinated roles, handoffs, decisions, and verified outcomes.</p></details>
-              <details><summary>Does it require several different AI models?<span>+</span></summary><p>No. MAH selects from the Agents you have configured; a multi-model setup is not required.</p></details>
-              <details><summary>When does Cordantry interrupt me?<span>+</span></summary><p>Only for founder judgment, sensitive permission, or a decision that materially changes the work.</p></details>
-              <details><summary>Where does my work run?<span>+</span></summary><p>On your computer, against the local project you choose.</p></details>
-              <details><summary>What do I need to get started?<span>+</span></summary><p>Cordantry, MAH, and at least one Agent configured in MAH.</p></details>
-            </div>
-          </div>
-        )}
+        <a className="header-cta" href={guide} aria-current={page === "guide" ? "page" : undefined}>Get started <ArrowRight size={15} /></a>
       </header>
+      {page === "faq" ? <Faq guide={guide} /> :
+        page === "guide" ? <GettingStarted faq={faq} /> : <Home guide={guide} />}
+      <footer><Logo base={base} /><span>Open source · Local first</span><span>© {new Date().getFullYear()} Cordantry</span></footer>
+    </div>
+  );
+}
 
-      <main>
+function Home({ guide }: { guide: string }) {
+  return (
+    <main>
         <section className="hero">
           <div className="hero-orbit orbit-one" aria-hidden="true" />
           <div className="hero-orbit orbit-two" aria-hidden="true" />
-          <p className="hero-kicker"><span /> Built for founders who want leverage, not another inbox</p>
+          <p className="hero-kicker"><span /> Open source · Local workbench · MIT license</p>
           <h1>Run a company<br />of AI agents.</h1>
-          <p className="founder-line">You are the founder.</p>
-          <p className="hero-copy">Set the direction. Cordantry plans the work; MAH Coordination runs it through your installed Agents. You get the decisions and results—not the task management.</p>
+          <p className="founder-line">See who owns each task and what needs you.</p>
+          <p className="hero-copy">Cordantry is an open-source local workbench for solo founders managing AI agent teams. It requires MAH to plan work, select agents and run tasks. Use Cordantry to track blockers, make decisions and review deliverables.</p>
           <div className="hero-actions">
-            <a className="primary-button" href="#product">Watch Cordantry work <ArrowRight size={17} /></a>
-            <a className="secondary-button" href={downloadUrl}><MonitorDown size={17} /> Download MAH</a>
+            <a className="primary-button" href={guide}>Get started with Cordantry <ArrowRight size={17} /></a>
+            <a className="secondary-button" href="#product"><BookOpen size={17} /> How it works</a>
           </div>
           <a className="github-link" href={githubUrl} target="_blank" rel="noreferrer"><Github size={16} /> View on GitHub</a>
         </section>
@@ -148,10 +137,10 @@ function App() {
           <div className="section-intro responsibility-intro">
             <p className="eyebrow">One clear boundary</p>
             <h2 id="responsibility-title">Your company runs.<br />You stay in control.</h2>
-            <p>You set direction. Cordantry carries the work.</p>
+            <p>MAH runs the tasks. Cordantry shows what needs your decision.</p>
           </div>
           <div className="founder-control-loop" role="img" aria-label="Founder control loop">
-            <span className="sr-only">The founder sets direction. Cordantry runs the company, returns judgment calls to the founder, and prepares a verified report.</span>
+            <span className="sr-only">The founder sets direction. MAH runs the work. Cordantry shows decisions and the resulting report.</span>
             <div className="founder-sequence">
               <div className="console-head"><span className="person-icon" role="img" aria-label="Founder"><UserRound size={17} /></span><strong>Founder</strong></div>
               <div className="direction-input"><span>Your direction</span><i /><i /><ArrowRight size={14} /></div>
@@ -218,12 +207,9 @@ function App() {
 
         <section className="final-cta">
           <div><p className="eyebrow">Your direction. A company in motion.</p><h2>Run your first<br />Agent company.</h2></div>
-          <div className="final-actions"><a className="light-button" href={downloadUrl}>Download MAH <ArrowRight size={17} /></a><a href={githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View on GitHub</a></div>
+          <div className="final-actions"><a className="light-button" href={guide}>Get started <ArrowRight size={17} /></a><a href={githubUrl} target="_blank" rel="noreferrer"><Github size={17} /> View on GitHub</a></div>
         </section>
-      </main>
-
-      <footer><Logo /><span>Open source · Local first</span><span>© {new Date().getFullYear()} Cordantry</span></footer>
-    </div>
+    </main>
   );
 }
 

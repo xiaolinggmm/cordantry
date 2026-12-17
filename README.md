@@ -4,17 +4,15 @@
 
 # Cordantry
 
-**Give your AI team a goal. See who owns each step, what’s blocked, and what needs your decision.**
+**Cordantry is an open-source local workbench for solo founders managing AI agent teams.**
 
-[**Download MAH (required)**](https://mah.bot/download) · [Get started](#get-started) · [Try ProposalPilot](#try-proposalpilot) · [Explore the workbench](#explore-the-workbench) · [Contribute](#contribute)
+[Website](https://xiaolinggmm.github.io/cordantry-site/) · [**Installation guide**](https://xiaolinggmm.github.io/cordantry-site/getting-started/) · [FAQ](https://xiaolinggmm.github.io/cordantry-site/faq/) · [Try ProposalPilot](#try-proposalpilot) · [Explore the workbench](#explore-the-workbench) · [Contribute](#contribute)
 
 ![Cordantry demo showing how MAH delegates research, surfaces a decision, and verifies delivery](./docs/assets/readme/cordantry-demo.webp)
 
 </div>
 
-Cordantry is a local workbench for founders. Describe what you want to build and how you’ll judge the result. MAH prepares a plan. Cordantry checks it, organizes the work by department, and tracks each assignment from prerequisites to results.
-
-**Cordantry requires [MAH](https://mah.bot/download) for planning and execution.** MAH selects the agents, manages their workspaces, and runs the tasks. You set the goal and review the work in Cordantry.
+**Cordantry requires [MAH](https://mah.bot/download) to plan work, select agents and run tasks.** Describe what you want to build and how you’ll judge the result. Cordantry checks the plan, organizes work by department and shows who owns each assignment, what’s blocked and which decisions need you. [Get started locally](#get-started).
 
 ## Features
 
@@ -107,4 +105,4 @@ pnpm build
 
 ## License
 
-[MIT](LICENSE)
+Cordantry is available under the [MIT license](LICENSE). Check MAH and your agent or model provider separately for usage limits and charges.
