@@ -34,6 +34,13 @@ jobs:
       - run: pnpm --filter @cordantry/website test
       - run: pnpm --filter @cordantry/website typecheck
       - run: pnpm --filter @cordantry/website build
+      - name: Preserve the public Search Console verification file
+        if: vars.GOOGLE_SITE_VERIFICATION_FILE != ''
+        env:
+          PUBLIC_FILE: ${{ vars.GOOGLE_SITE_VERIFICATION_FILE }}
+        run: |
+          [[ "$PUBLIC_FILE" =~ ^google[a-z0-9]+\.html$ ]] || exit 1
+          printf 'google-site-verification: %s' "$PUBLIC_FILE" > "apps/website/dist/$PUBLIC_FILE"
       - name: Publish compiled site
         uses: peaceiris/actions-gh-pages@v4
         with:
