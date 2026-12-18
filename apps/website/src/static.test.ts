@@ -36,7 +36,11 @@ it("builds three self-contained document bodies under the GitHub Pages path", as
     expect(html).toContain('href="/cordantry-site/getting-started/"');
     expect(html).toContain('href="https://github.com/xiaolinggmm/cordantry"');
     expect(html).toMatch(/href="\/cordantry-site\/assets\/[^"]+\.css"/);
-    expect(html).not.toContain("<script");
+    expect(html.match(/<script\b/g)).toHaveLength(1);
+    expect(html).toMatch(/<script type="module"[^>]+src="\/cordantry-site\/assets\/[^"]+\.js"/);
+    expect(html).not.toContain("googletagmanager.com");
+    expect(html).toContain('id="analytics-choice"');
+    expect(html.match(/data-command=/g)?.length ?? 0).toBe(path === "getting-started/" ? 2 : 0);
   }
   expect(titles.size).toBe(3);
 });

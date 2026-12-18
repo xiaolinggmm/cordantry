@@ -77,14 +77,14 @@ pnpm --version`}</code></pre>
       <article>
         <h2>Get the source</h2>
         <p>Clone <a href={githubUrl}>xiaolinggmm/cordantry</a> outside the project you opened in MAH. Install the dependencies from the Cordantry directory.</p>
-        <pre><code>{`git clone ${githubUrl}.git
+        <pre><code data-command="install">{`git clone ${githubUrl}.git
 cd cordantry
 pnpm install`}</code></pre>
       </article>
       <article>
         <h2>Start the dashboard</h2>
         <p>Replace the example path with the absolute path of your MAH test project. Run this command from the Cordantry checkout.</p>
-        <pre><code>{`CORDANTRY_MAH_PROJECT_ROOT="/absolute/path/to/your/mah-project" pnpm preview:product`}</code></pre>
+        <pre><code data-command="start">{`CORDANTRY_MAH_PROJECT_ROOT="/absolute/path/to/your/mah-project" pnpm preview:product`}</code></pre>
         <p>Keep the terminal open. The local API starts on port 8787 and the dashboard opens at <code>http://127.0.0.1:5173/</code>. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop the preview.</p>
       </article>
       <article>

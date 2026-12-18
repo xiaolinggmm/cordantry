@@ -307,3 +307,19 @@ footer { width: min(1240px, calc(100% - 40px)); min-height: 115px; margin: 0 aut
 .faq-list summary span { font-size: 26px; font-weight: 300; line-height: 1; }
 .faq-list details[open] summary span { transform: rotate(45deg); }
 .faq-list details p { max-width: 68ch; margin: -4px 28px 24px 0; color: #47535f; }
+
+#analytics-settings { background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 8px 12px 8px 0; }
+#analytics-choice {
+  position: fixed; z-index: 20; bottom: 16px; right: 16px; width: min(390px, 100% - 32px);
+  padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper);
+  font-size: 14px; line-height: 1.45; box-shadow: 0 8px 36px #25282e1c;
+  max-height: 45vh; overflow: auto;
+}
+#analytics-choice p { margin: 0 0 14px; }
+#analytics-choice a { text-decoration: underline; text-underline-offset: 2px; }
+#analytics-choice div { display: flex; flex-wrap: wrap; gap: 8px; }
+#analytics-choice button { flex: 1 0 auto; background: var(--ice); color: var(--charcoal); border-radius: 24px; border: 0; font-size: 13px; font-weight: 560; min-height: 40px; padding: 8px 14px; cursor: pointer; }
+#analytics-choice button:hover { background: var(--cool); }
+.copy-command { float: right; margin: 0 0 8px 8px; cursor: pointer; font: 13px/1.5 system-ui; background: #ffffff16; border: 1px solid #ffffff50; border-radius: 8px; padding: 4px 10px; }
+.copy-command:hover { background: #ffffff30; }
+.docs pre { overflow-wrap: anywhere; }

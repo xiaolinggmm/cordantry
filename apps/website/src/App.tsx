@@ -109,7 +109,16 @@ function App({ page = "home", base = "/" }: { page?: Page; base?: string }) {
       </header>
       {page === "faq" ? <Faq guide={guide} /> :
         page === "guide" ? <GettingStarted faq={faq} /> : <Home guide={guide} />}
-      <footer><Logo base={base} /><span>Open source · Local first</span><span>© {new Date().getFullYear()} Cordantry</span></footer>
+      <footer>
+        <Logo base={base} /><span>Open source · Local first</span>
+        <span><button id="analytics-settings" hidden>Cookie settings</button>© {new Date().getFullYear()} Cordantry</span>
+      </footer>
+      <section id="analytics-choice" aria-label="Analytics cookies" hidden>
+        <p>Allow Google Analytics cookies to measure referral sources, page views, link clicks and command copies?
+          {" "}We never send copied text. Your choice only applies to this website.
+          {" "}<a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noreferrer">How Google uses data</a></p>
+        <div><button id="decline-analytics">Decline</button><button id="allow-analytics">Allow analytics</button></div>
+      </section>
     </div>
   );
 }
