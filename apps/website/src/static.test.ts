@@ -51,6 +51,7 @@ it("builds self-contained document bodies under the GitHub Pages path", async ()
   const article = read("case-studies/proposalpilot/index.html");
   expect(article).toContain('href="https://www.youtube.com/watch?v=N9xZOEFDvpw"');
   expect(article).toContain('data-youtube="N9xZOEFDvpw"');
+  expect(article).toContain('href="https://github.com/xiaolinggmm/cordantry/tree/main/docs/tutorials/proposalpilot"');
   expect(article).not.toContain("<iframe");
   expect(article).toContain("Limit revisions to two consolidated rounds");
   expect(article).toContain("Acceptance checklist");

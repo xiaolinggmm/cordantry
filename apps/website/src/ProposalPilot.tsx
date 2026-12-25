@@ -1,4 +1,5 @@
 import { ArrowRight, Play } from "lucide-react";
+import { githubUrl } from "./pages";
 import { inputs, checks } from "./proposalPilotInputs";
 
 const videoId = "N9xZOEFDvpw";
@@ -144,6 +145,7 @@ export function ProposalPilot({ study, guide, faq }: { study: string; guide: str
             <section id="repeat">
               <h2>How can you test an AI team’s work against your own brief?</h2>
               <p><strong>Write down what would make you reject the result before you start.</strong> For ProposalPilot, a draft that silently promised unlimited revisions would fail even if the PDF looked perfect.</p>
+              <p><a href={githubUrl + "/tree/main/docs/tutorials/proposalpilot"}>Follow the ProposalPilot tutorial on GitHub</a> to run the same tests. Use the scorecard to record what the prototype caught on its own and what you had to fix.</p>
               <p>Use the original Founder Vision below to start a separate project. Keep the test briefs out of the build instructions. Once you have a prototype, enter each brief’s three sources separately. Record what the app flags before making corrections.</p>
               <p>To repeat the separate Studio Larch check, paste all four paragraphs together. Start a fresh proposal and enter them separately. Compare the warnings before editing either draft.</p>
               <div className="case-kit">

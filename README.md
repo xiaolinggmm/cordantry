@@ -57,6 +57,8 @@ Watch the four-part demo or choose **Create directly**. The demo uses fictional 
 
 ## Try ProposalPilot
 
+[Follow the full English ProposalPilot tutorial](docs/tutorials/proposalpilot/README.md) to track parallel work and a founder decision, then test the prototype with three fictional client briefs. The tutorial includes the original English input, a checklist and the results of our run.
+
 Select **Use this example** to fill in both fields. The built-in brief is in Chinese and you can edit it before submitting. Here’s a shorter English version you can paste into **Founder vision**.
 
 > Build ProposalPilot for freelance brand designers who receive scattered client notes. Turn those notes into an editable Chinese proposal with scope, deliverables, a timeline, two pricing options, payment milestones, and exclusions.

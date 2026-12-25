@@ -1,0 +1,42 @@
+[
+  {
+    "name": "clear",
+    "kind": "operator reprint from reopened QA file",
+    "pages": 3,
+    "offer": "A",
+    "installments": [
+      "1,100.00",
+      "1,100.00"
+    ],
+    "total": "2200.00",
+    "draftOnEveryPage": true,
+    "questions": true
+  },
+  {
+    "name": "conflicting",
+    "kind": "operator reprint from reopened QA file",
+    "pages": 4,
+    "offer": "B",
+    "installments": [
+      "1,680.00",
+      "1,260.00",
+      "1,260.00"
+    ],
+    "total": "4200.00",
+    "draftOnEveryPage": true,
+    "questions": true
+  },
+  {
+    "name": "missing",
+    "kind": "operator reprint from reopened QA file",
+    "pages": 4,
+    "offer": "A",
+    "installments": [
+      "325.00",
+      "325.01"
+    ],
+    "total": "650.01",
+    "draftOnEveryPage": true,
+    "questions": true
+  }
+]

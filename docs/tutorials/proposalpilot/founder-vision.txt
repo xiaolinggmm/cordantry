@@ -1,0 +1,33 @@
+Build ProposalPilot, a local-first web application for freelance brand designers in the United States who receive scattered client requirements through emails, messages, and meeting notes.
+
+The goal is to help designers turn messy client requirements into professional, editable project proposals in English.
+
+Each proposal should include:
+
+- Project objectives
+- Scope of work
+- Deliverables
+- Project timeline
+- Two pricing options in USD
+- Payment milestones
+- Revision limits
+- Exclusions
+- Questions requiring client confirmation
+
+The product should identify conflicting requirements and missing information without inventing client commitments.
+
+Research the target audience, existing alternatives, competitor pricing, and potential market opportunities.
+
+Define a practical MVP and deliver a working local web application that allows users to generate, edit, and export proposals as PDF files.
+
+Create a landing page that communicates the product's value and could be used for future demand validation.
+
+Test the product with at least three different simulated client briefs. Document the results, failures, limitations, and remaining risks.
+
+Provide a final report covering product readiness, market evidence, pricing recommendations, and the next steps for validating customer willingness to pay.
+
+Do not publish the product, contact real customers, purchase services, or incur additional expenses without my approval.
+
+When a business decision requires founder judgment, present the available evidence, options, trade-offs, and your recommendation for my decision.
+
+Use English for all product interfaces, documentation, research reports, and deliverables.
