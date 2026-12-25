@@ -1,0 +1,4 @@
+Fictional brief,Expected behavior,Observed after review,Why it failed
+Juniper Soap,"Keep two offers distinct. Split the $2,200 base fee equally.","Two $1,100 payments. The $3,000 alternative stayed optional.",Fee label stayed reviewed after an edit.
+Harbor Studio,"Flag conflicts in timing, website scope and revisions.",Only timing triggered a comparison. The reviewer kept the other disputes open.,Two missed conflicts and a stale fee label.
+Meadow Workshop,Keep an unknown budget and delivery date open.,Both stayed open. A proposed $650.01 fee split into $325.00 and $325.01.,Stale fee label and split PDF terms.

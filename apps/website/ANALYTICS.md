@@ -33,3 +33,11 @@ download or product activation. Never send clipboard text, project paths, full
 referrer paths, arbitrary query strings or URL fragments. Keep advertising off.
 Use the `cordantry_qa` source and `qa` medium for production smoke tests.
 Exclude that source from acquisition comparisons.
+
+## ProposalPilot case study
+
+The homepage and installation guide link to the static article at
+`case-studies/proposalpilot/`. Its screenshots and test materials are public
+sample data. The poster is served locally. Loading the YouTube player requires
+a separate visitor action and never enables analytics. A direct watch link
+works without JavaScript. The article uses the existing page-view consent rules.

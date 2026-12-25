@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { expect, it } from "vitest";
 
-it("builds three self-contained document bodies under the GitHub Pages path", async () => {
+it("builds self-contained document bodies under the GitHub Pages path", async () => {
   const result = await build({
     root: fileURLToPath(new URL("../", import.meta.url)),
     build: { write: false },
@@ -22,6 +22,7 @@ it("builds three self-contained document bodies under the GitHub Pages path", as
     ["", "open-source local workbench for solo founders"],
     ["faq/", "may send task content to external services"],
     ["getting-started/", "pnpm preview:product"],
+    ["case-studies/proposalpilot/", "None passed every check."],
   ]) {
     const html = read(path + "index.html");
     const canonical = "https://xiaolinggmm.github.io/cordantry-site/" + path;
@@ -42,5 +43,18 @@ it("builds three self-contained document bodies under the GitHub Pages path", as
     expect(html).toContain('id="analytics-choice"');
     expect(html.match(/data-command=/g)?.length ?? 0).toBe(path === "getting-started/" ? 2 : 0);
   }
-  expect(titles.size).toBe(3);
+  expect(titles.size).toBe(4);
+  const study = "/cordantry-site/case-studies/proposalpilot/";
+  for (const path of ["index.html", "getting-started/index.html"]) {
+    expect(read(path)).toContain(`href="${study}"`);
+  }
+  const article = read("case-studies/proposalpilot/index.html");
+  expect(article).toContain('href="https://www.youtube.com/watch?v=N9xZOEFDvpw"');
+  expect(article).toContain('data-youtube="N9xZOEFDvpw"');
+  expect(article).not.toContain("<iframe");
+  expect(article).toContain("Limit revisions to two consolidated rounds");
+  expect(article).toContain("Acceptance checklist");
+  for (const file of ["test-kit.txt", "reprints.json", "results.csv", "timeline.png", "video.jpg"]) {
+    expect(article).toContain(study + file);
+  }
 });

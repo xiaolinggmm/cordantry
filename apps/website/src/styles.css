@@ -1,4 +1,5 @@
 @import "@fontsource-variable/geist";
+@import "./proposal-pilot.css";
 
 :root {
   font-family: "Geist Variable", "Geist", system-ui, sans-serif;

@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
+import { ProposalPilot } from "./ProposalPilot";
 import { Faq, GettingStarted } from "./Docs";
 import { githubUrl, pages, type Page } from "./pages";
 
@@ -95,6 +96,7 @@ function ProductDemo() {
 function App({ page = "home", base = "/" }: { page?: Page; base?: string }) {
   const guide = base + pages.guide.path;
   const faq = base + pages.faq.path;
+  const study = base + pages.proposalPilot.path;
   return (
     <div id="top">
       <header className="site-header">
@@ -108,7 +110,9 @@ function App({ page = "home", base = "/" }: { page?: Page; base?: string }) {
         <a className="header-cta" href={guide} aria-current={page === "guide" ? "page" : undefined}>Get started <ArrowRight size={15} /></a>
       </header>
       {page === "faq" ? <Faq guide={guide} /> :
-        page === "guide" ? <GettingStarted faq={faq} /> : <Home guide={guide} />}
+        page === "guide" ? <GettingStarted faq={faq} study={study} /> :
+        page === "proposalPilot" ? <ProposalPilot study={study} guide={guide} faq={faq} /> :
+        <Home guide={guide} study={study} />}
       <footer>
         <Logo base={base} /><span>Open source · Local first</span>
         <span><button id="analytics-settings" hidden>Cookie settings</button>© {new Date().getFullYear()} Cordantry</span>
@@ -123,7 +127,7 @@ function App({ page = "home", base = "/" }: { page?: Page; base?: string }) {
   );
 }
 
-function Home({ guide }: { guide: string }) {
+function Home({ guide, study }: { guide: string; study: string }) {
   return (
     <main>
         <section className="hero">
@@ -196,7 +200,11 @@ function Home({ guide }: { guide: string }) {
           <div className="section-intro"><p className="eyebrow">Put the company to work</p><h2 id="use-cases-title">From direction to finished work.</h2></div>
           <div className="use-case-grid">
             <article><span>01</span><h3>Validate a new market</h3><p>Research the landscape, sharpen the position, and turn evidence into a founder decision.</p></article>
-            <article><span>02</span><h3>Build a product release</h3><p>Coordinate product, engineering, and verification around accepted handoffs.</p></article>
+            <article>
+              <span>02</span><h3>Build a product release</h3>
+              <p>Coordinate product, engineering, and verification around accepted handoffs.</p>
+              <a className="case-link" href={study}>Read the ProposalPilot case study <ArrowRight size={16} /></a>
+            </article>
             <article><span>03</span><h3>Prepare a launch</h3><p>Bring the offer, launch assets, and risks together in one founder report.</p></article>
           </div>
         </section>

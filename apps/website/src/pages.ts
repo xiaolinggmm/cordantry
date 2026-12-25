@@ -8,6 +8,11 @@ export const pages = {
     title: "Cordantry — Local AI agent team management for solo founders",
     description: "Cordantry is an open-source local workbench for solo founders. Track AI agent assignments, blockers, decisions and deliverables. Requires MAH.",
   },
+  proposalPilot: {
+    path: "case-studies/proposalpilot/",
+    title: "Managing AI agents with Cordantry | ProposalPilot case study",
+    description: "Follow a solo founder’s AI agent team from research to a working prototype. Watch the demo, see why three draft PDFs failed review and repeat the tests with fictional briefs.",
+  },
   faq: {
     path: "faq/",
     title: "Cordantry FAQ — MAH, privacy, licensing and costs",

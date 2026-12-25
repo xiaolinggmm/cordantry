@@ -58,7 +58,7 @@ export function Faq({ guide }: { guide: string }) {
   );
 }
 
-export function GettingStarted({ faq }: { faq: string }) {
+export function GettingStarted({ faq, study }: { faq: string; study: string }) {
   return (
     <main className="docs">
       <p className="eyebrow"><BookOpen size={17} /> Getting started</p>
@@ -91,6 +91,7 @@ pnpm install`}</code></pre>
         <h2>Try the demo first</h2>
         <p>The demo uses fictional data and runs no tasks. To try a real project, choose <strong>Create directly</strong>, enter a company name and describe your goal or use the <a href={githubUrl + "#try-proposalpilot"}>ProposalPilot example</a>.</p>
         <aside><Terminal size={20} /><p><strong>Create Company starts real work.</strong> MAH can run agents that change project files or send task content to external services. Check your folder and instructions first. Use sample data without credentials.</p></aside>
+        <p><a href={study}>Watch the ProposalPilot walkthrough and read the case study</a> to see how the team reviewed three draft proposals and caught a missed conflict.</p>
         <p>Check <strong>CEO Office → Plan</strong> for assignments and <strong>Needs You</strong> for decisions. If planning stalls, verify your MAH setup and choose <strong>Recheck</strong> when prompted.</p>
       </article>
       <a className="primary-button" href={faq}>Read the FAQ <ArrowRight size={17} /></a>
